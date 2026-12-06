@@ -215,6 +215,16 @@ The **Dash** tab is the design, playing his real run: open it, pick a run, press
 - His existing shift light and gear display can stay as they are, or be replaced by this.
 - **Andrew's choice:** a separate LED strip up in his line of sight (on the scuttle, about where the gear digit sits), rather than the lights on his current unit down by the wheel. 10 bright APA102 LEDs at 144 per metre (about 7 cm), in a slim channel with a diffuser, on GPIO 5/6 (`--pins 5,6`) with a 74AHCT125 to lift the signal to 5V over the 1–1.5 m of cable.
 
+### Power and start-up (switched off on the start line)
+
+Cars sit in the queue and on the line with the engine off, so Martini has to cope with being switched off and on, from a small motorbike battery.
+
+- **Power draw is tiny next to the starter motor.** Pi Zero 2 W + CAN board + 10 LEDs ≈ 1–1.5 W, about 0.1 A from 12V. A bright 5" dash screen adds 4–5 W (*est.*), about 0.5 A. A 20-minute wait costs under 1% of a 5 Ah battery without the screen, about 3% with it. Left on all day it would flatten one, so it goes on the **ignition feed** (pin 1 of the CAN plug), never a permanent one.
+- **Start-up time is the real question.** A stock Raspberry Pi OS boot on a Zero 2 W is about 12 seconds before Martini even starts; trimmed hard, people have got it to 3.5. Aim: lights working within about 5–8 s of ignition on. If that's not quick enough, a small microcontroller (Option C) runs the shift lights in under a second while the Pi catches up.
+- **Cranking dips the voltage.** A small battery turning a Hayabusa over can drop below the CAN board's 8V minimum, and the Pi would restart just as he's about to go. Fix: a hold-up capacitor or a converter that keeps working down to about 6V.
+- **Switching off without shutting down** risks the SD card. Fix: run the system read-only and save logs carefully, or a small supercapacitor backup (*est.* £20–30) that gives the Pi a few seconds to shut down tidily.
+- To measure the start-up time now: `ssh pizero2 'systemd-analyze; systemctl show martini -p ActiveEnterTimestampMonotonic'`
+
 ### Reading the gear (alongside his Geartronics)
 
 His gear display is Geartronics, reading the standard Hayabusa gear position sensor on the gearbox. The 9A4 can't see that sensor, so Martini reads it itself: it **listens to the same wire** and never sends anything back, so the Geartronics carries on exactly as it is.
