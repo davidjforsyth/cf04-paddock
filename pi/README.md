@@ -71,7 +71,7 @@ SSH in and type **`update`** from any folder. It pulls the latest from GitHub, c
 First time only, to set up the shortcut:
 
 ```bash
-cd ~/martini && git pull && bash pi/update.sh
+cd ~/martini && git pull && bash pi/update.sh --restart
 ```
 
 From the Mac without logging in: `ssh pizero2 update`.
