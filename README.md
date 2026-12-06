@@ -215,6 +215,22 @@ The **Dash** tab is the design, playing his real run: open it, pick a run, press
 - His existing shift light and gear display can stay as they are, or be replaced by this.
 - **Andrew's choice:** a separate LED strip up in his line of sight (on the scuttle, about where the gear digit sits), rather than the lights on his current unit down by the wheel. 10 bright APA102 LEDs at 144 per metre (about 7 cm), in a slim channel with a diffuser, on GPIO 5/6 (`--pins 5,6`) with a 74AHCT125 to lift the signal to 5V over the 1–1.5 m of cable.
 
+### Reading the gear (alongside his Geartronics)
+
+His gear display is Geartronics, reading the standard Hayabusa gear position sensor on the gearbox. The 9A4 can't see that sensor, so Martini reads it itself: it **listens to the same wire** and never sends anything back, so the Geartronics carries on exactly as it is.
+
+| Part | Why | Price |
+|---|---|---:|
+| ADS1115 16-bit ADC board | Turns the sensor's voltage into a number the Pi can read. Uses I²C (pins 2 and 3), free alongside the CAN board | £10.10 |
+| 100k + 150k resistors, 100nF capacitor | Bring 0–5V down to 0–3V for the ADC and smooth out noise. Draws almost nothing, so the Geartronics won't notice | *est.* £2 |
+| Y-lead with plugs to match the sensor loom | Taps signal and ground without cutting his wiring. Plug type to confirm from a photo | *est.* £8–15 |
+| 3-core screened cable, 2 m | From the gearbox to the Pi's box, away from the ignition leads | *est.* £5 |
+| **Total** | | **≈ £25–35** |
+
+- The sensor: pink = gear signal, black/white = ground, blue = neutral (goes to ground in neutral). Martini needs pink and black/white; blue is a handy extra for "N".
+- Each gear gives its own voltage, so Setup gets a **learn the gears** step: select a gear, tap Learn, next gear. The same idea as setting up the Geartronics.
+- If there's a wheel-speed sensor on the 9A4 (or GPS later), Martini can also work the gear out from speed and revs as a backup. Good under full throttle, less good out of the hairpins.
+
 ### Ideas for later: a small screen
 
 Andrew's car already has a shift light and a gear display, so those stay as future options. A small screen could add what they can't: water temperature and a **Ready to run** sign in the paddock, a warning on the hill only if something's wrong, and the run time, gap to his best and peak water temperature over the line.
