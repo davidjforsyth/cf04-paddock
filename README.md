@@ -13,7 +13,7 @@
 
 A small Raspberry Pi in the car listens to the ECU, drives a row of **shift lights**, and records every run. In the paddock, a phone or laptop connects to it and Martini shows the run back: speed, RPM, gear and throttle up the hill, raced against a **ghost** of his best run, with the course guide's tips for each corner.
 
-> **Where it's at:** the app and the Pi service work today on the bench (Pi Zero 2 W with a Blinkt! as the shift lights). Run times and splits are Andrew's real Wiscombe 2025 timings; the traces between them are simulated until the Pi is logging from the car.
+> **Where it's at:** the app and the Pi service work today on the bench (Pi Zero 2 W with a Blinkt! as the shift lights). Run times and splits are Andrew's real Wiscombe 2025 timings. Between them, every run follows the speed, revs and gears from **his onboard GoPro video**, until the Pi is logging from the car.
 
 ---
 
@@ -23,7 +23,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
   <tr>
     <td align="center" width="25%"><img src="docs/img/intro.png" alt="Intro: the Wiscombe course draws itself in, then the Martini name slides in" width="200"><br><b>Intro</b><br><sub>The course draws in and the car runs the hill</sub></td>
     <td align="center" width="25%"><img src="docs/img/runs.png" alt="Runs: Andrew's four Wiscombe 2025 runs with launch and split times" width="200"><br><b>Runs</b><br><sub>Real launch, split and finish times</sub></td>
-    <td align="center" width="25%"><img src="docs/img/replay.png" alt="Replay: course map with this run and the ghost, live speed, gear, RPM and gap" width="200"><br><b>Replay</b><br><sub>Race the ghost, with tips for every corner</sub></td>
+    <td align="center" width="25%"><img src="docs/img/replay.png" alt="Replay: Andrew's onboard video above the course map, with live speed, gear, RPM and gap" width="200"><br><b>Replay</b><br><sub>His onboard video follows the replay</sub></td>
     <td align="center" width="25%"><img src="docs/img/setup.png" alt="Setup: shift-light points, brightness, warnings and connection options" width="200"><br><b>Setup</b><br><sub>Shift points go straight to the lights</sub></td>
   </tr>
 </table>
@@ -38,11 +38,26 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | | |
 |---|---|
 | **Replays** | Play any run in real time (or ½× / 2×). Speed, gear, RPM, throttle and the gap to the ghost update as it goes, and a tip for that part of the hill appears underneath. |
+| **Onboard video** | Andrew's GoPro clip sits above the map and stays in step with whichever run is playing, matched by distance up the hill. Scrub and it follows. Sound is off until you tap it. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
 | **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
 | **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay** on the phone. |
 | **Live** | Warm-up in the paddock: water temperature with a "Ready to run" signal, RPM, gear, battery, air temperature. |
 | **Downloads** | Every run is saved on the Pi as a CSV file. Download one, or all of them as a zip, over Wi-Fi, the hotspot or a USB cable. |
+
+### From Andrew's onboard video
+
+<p align="center"><img src="docs/img/onboard-run.png" alt="Speed and revs from Andrew's onboard run up Wiscombe" width="100%"></p>
+
+Andrew's GoPro run gave us the real shape of a run up Wiscombe:
+
+- **Speed:** read off the GoPro's speed overlay ten times a second. He reaches about 94 mph on Wis Straight and 91 mph before Martini, and covers the 915 m in about 37.5 s, matching his timing sheets.
+- **Revs:** a four-cylinder engine's note in Hz is its revs ÷ 30, so the sound gives the revs. He changes up at about **9,500–10,200 rpm**. The shift lights now default to starting at 8,800 and flashing at 10,000 to match.
+- **Gears:** revs against road speed give the gear (the Hayabusa's ratios fit well). He takes the Esses in fourth.
+- **Split 1:** his split times against the video put Split 1 at about 450 m, so the charts now show it there.
+- **His car already has a gear indicator and a shift light** on the nose (and a row of LEDs on the wheel). If that unit reads the ECU's CAN broadcast, the 9A4 is already sending gear and revs, and the Pi can simply listen on the same wires.
+
+These figures are worked out from video and sound, so treat them as a good guide rather than logged data.
 
 ---
 
@@ -148,6 +163,7 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | File | What it is |
 |---|---|
 | [`index.html`](index.html) | The whole Martini app: one page, no build step |
+| [`media/`](media) | Andrew's onboard clip (cut down to 5 MB for phones) and its poster frame |
 | [`pi/martini_pi.py`](pi/martini_pi.py) | The Pi service: shift lights, live feed, replays, settings, run logs (Python standard library only) |
 | [`pi/setup-connectivity.sh`](pi/setup-connectivity.sh) | Adds the Martini hotspot and the USB-cable network |
 | [`pi/add-wifi.sh`](pi/add-wifi.sh) | Saves another Wi-Fi network ahead of time |
@@ -157,16 +173,19 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 
 ## Next steps
 
-- [ ] Check the car's CAN socket pinout and see what the 9A4 is already broadcasting (Easimap)
+- [x] Check the car's CAN socket pinout (SBD's wiring sheet)
+- [ ] Find out what his gear indicator / shift light unit is, and whether it reads the CAN bus
+- [ ] See what the 9A4 is already broadcasting (Easimap)
 - [ ] Decode the stream: RPM, gear, water temperature, throttle, battery
 - [ ] Swap the pretend engine in `martini_pi.py` for the real CAN feed, and log real runs
 - [ ] Bright shift-light bar for the cockpit
 - [ ] GPS, so replays line up with the real distance up the hill
-- [ ] Confirm the Split 1 position (placed at about 410 m, in the Esses)
+- [ ] Confirm the Split 1 position (about 450 m from his onboard video)
 
 ## Credits
 
 - Timings: Andrew's official Wiscombe Park 2025 results (Class E2).
+- Onboard video: Andrew's own GoPro run up Wiscombe.
 - Course shape traced from the *Speedscene* "Drive it: Wiscombe Park Hillclimb" map; the corner tips in the replay are written in our own words from that guide.
 - Connector pinout from SBD Motorsport's MBE 9A-series CAN wiring sheet.
 - Built by David Forsyth, for his brother.

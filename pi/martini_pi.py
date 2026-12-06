@@ -8,7 +8,7 @@ Serves the Martini web app at http://<pi>.local:8080 and talks to it over a smal
   GET  /api/events     live state as Server-Sent Events (about 20 a second)
   POST /api/replay     play a run sent by the app (time, rpm, gear, mph, throttle arrays)
   POST /api/stop       stop a replay and go back to idling
-  POST /api/settings   shift-light points and brightness  {"s1":9000,"s2":10800,"bright":0.15}
+  POST /api/settings   shift-light points and brightness  {"s1":8800,"s2":10000,"bright":0.15}
   POST /api/test       sweep the lights so you can see they work
   GET  /api/logs       runs saved on the Pi;  GET /logs/<file>.csv  one run;  GET /logs.zip  all of them
 
@@ -28,7 +28,7 @@ APP_DIR = os.path.dirname(HERE)                  # repo root, where index.html l
 SETTINGS_FILE = os.path.join(HERE, 'settings.json')
 LOG_DIR = os.path.join(HERE, 'logs')
 USB_NET, HOTSPOT_NET = '10.55.0.', '10.42.0.'      # set up by setup-connectivity.sh
-DEFAULTS = {'s1': 9000, 's2': 10800, 'bright': 0.15}
+DEFAULTS = {'s1': 8800, 's2': 10000, 'bright': 0.15}  # from Andrew's onboard: he changes up at about 9,500-10,200
 
 # ---------------------------------------------------------------- lights
 GREEN, AMBER, RED = (0, 200, 40), (255, 150, 0), (255, 0, 0)
@@ -238,6 +238,7 @@ class Engine:
 # ---------------------------------------------------------------- logs
 # In the prototype the Pi "records" each replay it plays, so the download side can be shown.
 # Once it's on the car, the CAN logger writes these files instead.
+MEDIA = re.compile(r'^[A-Za-z0-9_-]{1,80}\.(mp4|jpg)$')
 SAFE = re.compile(r'^[A-Za-z0-9_-]{1,80}\.csv$')
 
 
@@ -326,6 +327,52 @@ def make_handler(engine, settings, hostname):
                 raise ValueError('too big')
             return json.loads(self.rfile.read(n) or b'{}')
 
+        def _media(self, n):
+            # iPhone Safari only plays video from servers that answer byte-range requests
+            if not MEDIA.match(n):
+                return self.send_error(404)
+            fp = os.path.join(APP_DIR, 'media', n)
+            if not os.path.isfile(fp):
+                return self.send_error(404)
+            size = os.path.getsize(fp)
+            ctype = 'video/mp4' if n.endswith('.mp4') else 'image/jpeg'
+            start, end = 0, size - 1
+            m = re.match(r'bytes=(\d*)-(\d*)$', self.headers.get('Range') or '')
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+                else:
+                    start = max(0, size - int(m.group(2)))
+                if start > end or start >= size:
+                    self.send_response(416)
+                    self.send_header('Content-Range', f'bytes */{size}')
+                    self.end_headers()
+                    return
+                self.send_response(206)
+                self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+            else:
+                self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Accept-Ranges', 'bytes')
+            self.send_header('Content-Length', str(end - start + 1))
+            self.send_header('Cache-Control', 'max-age=86400')
+            self.end_headers()
+            if self.command == 'HEAD':
+                return
+            try:
+                with open(fp, 'rb') as f:
+                    f.seek(start)
+                    left = end - start + 1
+                    while left > 0:
+                        chunk = f.read(min(65536, left))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
         def do_GET(self):
             if self.path.startswith('/api/hello'):
                 return self._json({'app': 'martini', 'host': hostname, 'lights': engine.lights.kind,
@@ -362,6 +409,8 @@ def make_handler(engine, settings, hostname):
                         time.sleep(0.1 if st.get('mode') == 'replay' else 0.25)
                 except (BrokenPipeError, ConnectionResetError):
                     return
+            if self.path.startswith('/media/'):
+                return self._media(self.path[7:].split('?')[0])
             if self.path.startswith('/pi/'):
                 return self.send_error(404)       # keep the Pi's own files private
             return super().do_GET()

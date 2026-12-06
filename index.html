@@ -81,7 +81,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
  <span class="conn" id="conn"><i></i><span id="connT">Demo mode</span></span>
 </header>
 <main>
-<p class="demo">Prototype. Run times and splits are Andrew's real Wiscombe 2025 timings; the speed, RPM and throttle traces in between are simulated to fit them until the Pi is logging from the car.</p>
+<p class="demo">Prototype. Run times and splits are Andrew's real Wiscombe 2025 timings; in between, every run follows the speed, revs and gears from his onboard GoPro video, stretched to fit, until the Pi is logging from the car.</p>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
@@ -147,12 +147,17 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .rp-ctl input{flex:1}.rp-ctl .num{min-width:46px;text-align:right}
 .playbtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--indigo);color:#fff;display:grid;place-items:center;cursor:pointer}
 .playbtn svg{width:20px;height:20px}
+.vid{position:relative;margin:0 0 10px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.vid video{width:100%;height:100%;display:block;object-fit:cover}
+.vcap{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:999px}
+.vsnd{position:absolute;right:8px;bottom:8px;min-height:34px;padding:0 13px;border-radius:999px;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 12px/1 inherit;cursor:pointer}
+.vsnd[aria-pressed=true]{background:var(--amber)}
 @media (min-width:900px){
  main{max-width:1180px}
  header{padding-left:max(16px,calc((100vw - 1180px)/2 + 16px));padding-right:max(16px,calc((100vw - 1180px)/2 + 16px))}
  .runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .rgrid{display:grid;grid-template-columns:440px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
- .rgrid>.card{margin:0}.replay{position:sticky;top:100px}
+ .rgrid>.card{margin:0}.replay{position:sticky;top:100px}.replay.hasvid{position:static}.replay.hasvid .map{max-height:330px}
  .replay .map{max-height:440px}
  .fig{height:210px}
  #v-live.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}#v-live .card{margin:0}
@@ -176,6 +181,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  <div class="rgrid">
  <div class="card replay" id="replay">
   <div class="rp-top"><h2>Replay</h2><span class="seg" id="rspeed"><button data-s="0.5">½×</button><button data-s="1">1×</button><button data-s="2">2×</button></span></div>
+  <div class="vid" id="vidBox" hidden><video id="vid" src="media/wiscombe-onboard.mp4" poster="media/wiscombe-onboard.jpg" playsinline muted preload="metadata"></video><span class="vcap">Andrew's onboard · follows the replay</span><button class="vsnd" id="vsnd" type="button">Sound off</button></div>
   <div class="rp-body">
    <svg viewBox="-130 -110 1010 1660" class="map" id="map" role="img" aria-label="Wiscombe Park course map with this run and the ghost run"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-base"/><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-trail" id="mTrail" pathLength="1"/><g class="m-lab"><text x="-120" y="1320" text-anchor="start">Start</text><text x="214" y="1500" text-anchor="start">Wis</text><text x="236" y="1180" text-anchor="start">Esses</text><text x="186" y="770" text-anchor="end">Gate</text><text x="262" y="520" text-anchor="start">Esses</text><text x="70" y="-34" text-anchor="start">Sawbench</text><text x="662" y="624" text-anchor="middle">Martini</text><text x="660" y="340" text-anchor="middle">Finish</text></g><circle r="40" class="m-ghost" id="mGhost"/><circle r="46" class="m-dot" id="mDot"/></svg>
    <div class="rp-nums">
@@ -198,7 +204,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  </div>
  </div>
  <div class="card" id="logsCard" hidden><div class="rp-top"><h2>Logs on the car</h2><a class="btn" id="zip" href="/logs.zip" download style="display:inline-grid;place-items:center;text-decoration:none">Download all</a></div><p class="lab" style="margin:0 0 6px">Saved on the Pi. Download over Wi-Fi, the hotspot or the USB cable.</p><div class="logs" id="logs"></div></div>
- <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div><p class="lab" style="margin:10px 0 0">Times and splits are from the official timing. * Worked out from the simulated trace, so only a guide.</p></div>
+ <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div><p class="lab" style="margin:10px 0 0">Times and splits are from the official timing (the onboard run's are measured off the video). * Worked out from his onboard video, so only a guide.</p></div>
  <p><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
 </section>
 
@@ -245,40 +251,38 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={s1:9000,s2:10800,w1:105,w2:70,w3:12,units:'mph',br:15};
+const S={s1:8800,s2:10000,w1:105,w2:70,w3:12,units:'mph',br:15};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cf04')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cf04',JSON.stringify(S))}catch(e){}};
-const KM=[4.2,5.6,6.9,8,9,9.8];
+const KM=[3.9,5.27,6.7,7.97,9,9.8]; // mph per 1,000 rpm in each gear, worked out from his onboard video
 const CORNERS=[{d:65,v:28,name:'Wis',s:'Wis'},{d:165,v:70},{d:230,v:66,name:"Bunny's",s:"Bunny's"},{d:315,v:48,name:'The Gate',s:'Gate'},{d:405,v:42,name:'The Esses',s:'Esses'},{d:595,v:20,name:'Sawbench',s:'Sawbench'},{d:880,v:42,name:'Martini',s:'Martini'}];
 const N=184,DS=5,LEN=915;
-function sim(f){
- const L=new Array(N).fill(47);CORNERS.forEach((c,k)=>{L[c.d/DS]=c.v*0.447*f.cs[k%f.cs.length]});
- const v=new Array(N);v[0]=0;
- for(let i=1;i<N;i++){const a=f.acc*(8.5-0.09*v[i-1]);v[i]=Math.min(L[i],Math.sqrt(v[i-1]**2+2*Math.max(a,1)*DS))}
- for(let i=N-2;i>=0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+2*13*DS));
- const t=[0],mph=[],rpm=[],gear=[],thr=[];
- for(let i=1;i<N;i++)t[i]=t[i-1]+DS/Math.max((v[i]+v[i-1])/2,0.6);
- let g=0;for(let i=0;i<N;i++){const m=v[i]/0.447;mph[i]=m;while(g<5&&m/KM[g]*1000>10800)g++;while(g>0&&m/KM[g]*1000<6200)g--;gear[i]=g+1;rpm[i]=Math.max(4200,Math.round(m/KM[g]*1000));
-  const nx=i<N-1?v[i+1]:v[i];thr[i]=nx>v[i]+0.05?100:(nx<v[i]-0.05?0:45)}
- thr[0]=100;return{t,mph,rpm,gear,thr,time:t[N-1]};
-}
-// Andrew's real timings, Wiscombe Park 2025 (Class E2). Launch, Split 1 and finish are real;
-// the speed/RPM/throttle traces between them are simulated and stretched to fit those times.
-const LAUNCH_I=4,SPLIT_I=82; // launch beam ~20 m (64 ft); Split 1 is in the Esses, placed ~410 m
-function fit(r,T){const k=[[0,0],[LAUNCH_I,T[0]],[SPLIT_I,T[1]],[N-1,T[2]]],t=r.t.slice(),mph=r.mph.slice();
+// Andrew's onboard GoPro run, every 5 m up the hill: T = seconds since he crossed the line,
+// mph read off the GoPro's speed overlay, gear from the engine note against road speed.
+const ONBOARD={"T":[-0.187,0.963,1.419,1.768,2.063,2.328,2.593,2.88,3.206,3.571,3.944,4.317,4.66,4.955,5.217,5.454,5.673,5.878,6.07,6.252,6.427,6.594,6.756,6.913,7.065,7.214,7.358,7.5,7.639,7.776,7.911,8.045,8.177,8.306,8.434,8.56,8.685,8.809,8.931,9.052,9.172,9.292,9.411,9.53,9.65,9.77,9.892,10.013,10.136,10.259,10.384,10.51,10.637,10.765,10.896,11.028,11.162,11.299,11.44,11.586,11.739,11.9,12.071,12.253,12.447,12.654,12.875,13.12,13.381,13.64,13.894,14.142,14.384,14.621,14.849,15.07,15.287,15.499,15.708,15.912,16.112,16.307,16.5,16.691,16.88,17.067,17.253,17.439,17.626,17.815,18.007,18.202,18.398,18.591,18.78,18.964,19.144,19.321,19.494,19.66,19.822,19.979,20.133,20.282,20.43,20.576,20.722,20.867,21.012,21.157,21.303,21.449,21.599,21.752,21.91,22.073,22.242,22.417,22.607,22.814,23.047,23.316,23.633,24.012,24.508,25.028,25.525,25.938,26.289,26.591,26.85,27.083,27.295,27.492,27.679,27.858,28.031,28.197,28.357,28.513,28.664,28.813,28.959,29.102,29.243,29.381,29.517,29.65,29.782,29.912,30.04,30.167,30.292,30.417,30.541,30.665,30.789,30.912,31.035,31.158,31.281,31.406,31.536,31.671,31.814,31.967,32.131,32.309,32.501,32.709,32.938,33.194,33.489,33.832,34.266,34.773,35.272,35.697,36.042,36.339,36.618,36.905,37.203,37.518],"mph":[3.0,20.0,29.1,35.1,40.6,43.0,41.1,36.7,32.1,29.9,30.0,30.3,35.4,40.5,45.0,49.1,52.9,56.5,59.9,62.9,65.4,68.0,70.2,72.4,74.3,76.4,78.2,80.0,81.1,82.1,83.0,84.3,85.6,87.0,88.2,89.1,90.1,90.9,91.8,92.7,93.4,94.0,94.1,93.7,93.1,92.5,92.1,91.6,91.0,90.0,89.3,88.5,87.6,86.5,85.2,83.9,82.6,80.9,78.1,74.8,71.3,67.7,63.6,59.4,55.7,52.7,48.1,43.4,42.9,43.4,44.7,45.8,46.5,48.2,49.9,51.0,52.1,53.1,54.2,55.3,56.7,57.6,58.4,58.9,59.6,60.0,60.0,60.1,59.7,58.8,57.7,57.0,57.2,58.7,60.2,61.3,62.6,63.9,66.1,68.3,70.1,71.9,74.0,75.5,76.1,76.6,77.0,77.0,77.0,77.1,76.7,75.7,73.9,71.9,69.6,67.6,65.3,61.6,56.5,51.3,45.1,38.2,32.7,26.2,20.7,22.1,24.4,29.7,34.0,40.4,45.7,50.5,55.0,58.6,61.2,63.6,66.0,68.5,70.9,72.9,74.6,76.0,77.5,78.9,80.3,81.7,83.0,84.4,85.6,86.6,87.6,88.6,89.5,90.0,90.0,90.2,90.6,90.9,91.1,91.2,90.5,88.3,84.6,80.3,75.9,70.9,65.4,60.4,56.1,51.4,46.5,40.8,35.4,29.5,22.7,21.9,23.4,30.0,35.1,39.9,39.7,38.2,36.8,34.0],"gear":[1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,3,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,5,5,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,3,3,2,2,1,1,2,2,2,2,2]};
+ONBOARD.T[0]=0;
+const VID_OFF=1.5; // the web clip starts 1.5 s before he crosses the line
+function revs(mph,gear){return mph.map((m,i)=>Math.max(4200,Math.min(11000,Math.round(m*1000/KM[gear[i]-1]))))}
+function throttle(mph){return mph.map((m,i)=>{const nx=i<N-1?mph[i+1]:m;return i===0?100:nx>m+0.15?100:(nx<m-0.15?0:45)})}
+// Andrew's real timings, Wiscombe Park 2025 (Class E2). Launch, Split 1 and finish are real.
+// Between them every run follows the shape of his onboard video, stretched to fit those times.
+const LAUNCH_I=4,SPLIT_I=90; // launch beam ~20 m (64 ft); Split 1 ~450 m, in the Esses (from the video against his split times)
+function fit(T){const r={t:ONBOARD.T,mph:ONBOARD.mph},k=[[0,0],[LAUNCH_I,T[0]],[SPLIT_I,T[1]],[N-1,T[2]]],t=r.t.slice(),mph=r.mph.slice();
  for(let s=0;s<3;s++){const[a,Ta]=k[s],[b,Tb]=k[s+1],o=r.t[b]-r.t[a],sc=(Tb-Ta)/o;
   for(let i=a;i<=b;i++){t[i]=Ta+(r.t[i]-r.t[a])*sc;if(i>a||s===0)mph[i]=r.mph[i]/sc}}
- let g=0;const gear=[],rpm=[];for(let i=0;i<N;i++){const m=mph[i];while(g<5&&m/KM[g]*1000>10800)g++;while(g>0&&m/KM[g]*1000<6200)g--;gear[i]=g+1;rpm[i]=Math.max(4200,Math.round(m/KM[g]*1000))}
- return Object.assign(r,{t,mph,gear,rpm,time:T[2],launch:T[0],split:T[1]})}
+ const gear=ONBOARD.gear.slice();return{t,mph,gear,rpm:revs(mph,gear),thr:throttle(mph),time:T[2],launch:T[0],split:T[1]}}
+const OB=[ONBOARD.T[LAUNCH_I],ONBOARD.T[SPLIT_I],ONBOARD.T[N-1]].map(x=>+x.toFixed(2));
 const RUNS=[
- {name:'Practice 1',day:'Practice',T:[2.68,18.55,37.92],f:{acc:.94,cs:[.94,.95,.96,.94]}},
- {name:'Practice 2',day:'Practice',T:[1.93,18.01,37.79],f:{acc:.97,cs:[.97,.96,.95,.97]}},
- {name:'Timed run 1',day:'Event',T:[2.39,18.06,37.25],f:{acc:.98,cs:[1,.98,.99,.99]}},
- {name:'Timed run 2',day:'Event',T:[2.42,17.90,36.95],f:{acc:1,cs:[1.01,1,1.01,1]}}
-].map(r=>fit(Object.assign(r,sim(r.f)),r.T));
-const bestI=RUNS.reduce((b,r,i)=>r.time<RUNS[b].time?i:b,0);
-const SEC=[Math.min(...RUNS.map(r=>r.launch)),Math.min(...RUNS.map(r=>r.split-r.launch)),Math.min(...RUNS.map(r=>r.time-r.split))],IDEAL=SEC[0]+SEC[1]+SEC[2];
-let sel=2,cmpI=bestI;
+ {name:'Practice 1',day:'Practice',T:[2.68,18.55,37.92]},
+ {name:'Practice 2',day:'Practice',T:[1.93,18.01,37.79]},
+ {name:'Timed run 1',day:'Event',T:[2.39,18.06,37.25]},
+ {name:'Timed run 2',day:'Event',T:[2.42,17.90,36.95]},
+ {name:'Onboard video',day:'Video',T:OB,video:true}
+].map(r=>Object.assign(r,fit(r.T)));
+const TIMED=RUNS.filter(r=>!r.video);
+const bestI=RUNS.reduce((b,r,i)=>!r.video&&r.time<RUNS[b].time?i:b,0);
+const SEC=[Math.min(...TIMED.map(r=>r.launch)),Math.min(...TIMED.map(r=>r.split-r.launch)),Math.min(...TIMED.map(r=>r.time-r.split))],IDEAL=SEC[0]+SEC[1]+SEC[2];
+let sel=RUNS.findIndex(r=>r.video),cmpI=bestI;
 const spd=m=>S.units==='mph'?m:m*1.609,uu=()=>S.units==='mph'?'mph':'km/h';
 const fmt=t=>t.toFixed(2);
 
@@ -289,7 +293,7 @@ function views(){const v=(location.hash||'#live').slice(1);const ok=['live','run
 addEventListener('hashchange',views);
 
 function list(){
- $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}<br><span class="lab num">Launch ${r.launch.toFixed(2)} · Split ${r.split.toFixed(2)}</span></span><span></span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
+ $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}${r.video?'<span class="tag" style="background:var(--indigo)">Video</span>':''}<br><span class="lab num">Launch ${r.launch.toFixed(2)} · Split ${r.split.toFixed(2)}</span></span><span></span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
  $('cmp').innerHTML=RUNS.map((r,i)=>`<option value="${i}" ${i===cmpI?'selected':''}>${r.name} · ${fmt(r.time)}${i===bestI?' (best)':''}</option>`).join('');
 }
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();sel=+b.dataset.i;list();detail();
@@ -322,7 +326,7 @@ function drawAll(){
 let pos=0,playing=false,rate=1,raf=0,startAt=0,e0=0;
 const timeAt=(run,x)=>{const i=Math.min(N-2,Math.floor(x));return run.t[i]+(run.t[i+1]-run.t[i])*(x-i)};
 const idxAt=(run,tt)=>{if(tt<=0)return 0;if(tt>=run.time)return N-1;let lo=0,hi=N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(run.t[m]<=tt)lo=m;else hi=m}return lo+(tt-run.t[lo])/(run.t[hi]-run.t[lo])};
-const NOTES=[[0,20,'On the line: car pointing dead straight'],[20,75,'Wis: a dab right, then smoothly left'],[75,120,'Exit mid-road, clear of the right-hand bank'],[120,205,'Wis Straight: up through the gears'],[205,255,"Bunny's: barrier on the left"],[255,300,'Straighten out the left kink'],[300,335,'The Gate: hold well left on the way in'],[335,400,'Carry the speed into the bottom of the Esses'],[400,500,'The Esses: stay in third and keep it flowing'],[500,560,'Smooth over the last hump, then down to Sawbench'],[560,625,'Sawbench: wide on the left, cut across late'],[625,850,'Castle Straight: power on, watch for wheelspin'],[850,895,'Martini: stay right and turn in late'],[895,914,'Easy on the power to the line']];
+const NOTES=[[0,20,'On the line: car pointing dead straight'],[20,75,'Wis: a dab right, then smoothly left'],[75,120,'Exit mid-road, clear of the right-hand bank'],[120,205,'Wis Straight: up through the gears'],[205,255,"Bunny's: barrier on the left"],[255,300,'Straighten out the left kink'],[300,335,'The Gate: hold well left on the way in'],[335,400,'Carry the speed into the bottom of the Esses'],[400,500,'The Esses: fourth gear, keep it flowing'],[500,560,'Smooth over the last hump, then down to Sawbench'],[560,625,'Sawbench: wide on the left, cut across late'],[625,850,'Castle Straight: power on, watch for wheelspin'],[850,895,'Martini: stay right and turn in late'],[895,914,'Easy on the power to the line']];
 function whereAt(dist){if(dist>=LEN-1)return 'Finish';const n=NOTES.find(x=>dist>=x[0]&&dist<x[1]);return n?n[2]:''}
 function mapAt(el,x){const mp=$('mTrail'),tl=mp.getTotalLength?mp.getTotalLength():0;if(!tl)return;const q=mp.getPointAtLength(x/(N-1)*tl);el.setAttribute('cx',q.x);el.setAttribute('cy',q.y)}
 function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,pos),gi=idxAt(c,el),dx=el-timeAt(c,pos);
@@ -332,21 +336,32 @@ function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,p
  $('sr').textContent=r.rpm[i].toLocaleString();$('srb').style.width=(r.rpm[i]/115)+'%';$('st').textContent=r.thr[i]+'%';$('stb').style.width=r.thr[i]+'%';
  $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--bad)':dx<-0.005?'var(--good)':'';
  $('where').textContent=whereAt(pos*DS);
- ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}})}
+ ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}});vsync()}
+// ---- onboard video: kept in step with the replay by distance, so it follows any run
+const V=$('vid');let vidOK=false;
+V.addEventListener('loadedmetadata',()=>{vidOK=true;$('vidBox').hidden=false;$('replay').classList.add('hasvid');vsync()});
+const vT=x=>{const i=Math.min(N-2,Math.floor(x));return ONBOARD.T[i]+(ONBOARD.T[i+1]-ONBOARD.T[i])*(x-i)+VID_OFF};
+function sndUI(){$('vsnd').textContent=V.muted?'Sound off':'Sound on';$('vsnd').setAttribute('aria-pressed',!V.muted)}
+$('vsnd').addEventListener('click',()=>{V.muted=!V.muted;sndUI();if(playing&&V.paused)V.play().catch(()=>{})});
+function vsync(){if(!vidOK)return;const tgt=vT(pos);
+ if(playing){const r=RUNS[sel],i=Math.min(N-12,Math.floor(pos)),pr=Math.max(.25,Math.min(4,rate*(ONBOARD.T[i+10]-ONBOARD.T[i])/(r.t[i+10]-r.t[i]||1)));
+  if(Math.abs(V.playbackRate-pr)>.03)V.playbackRate=pr;if(Math.abs(V.currentTime-tgt)>.3)V.currentTime=tgt;if(V.paused)V.play().catch(()=>{})}
+ else{if(!V.paused)V.pause();if(Math.abs(V.currentTime-tgt)>.04)V.currentTime=tgt}}
 function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
 function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate})}
-function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay()}
-function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
+function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay();
+ if(vidOK){V.currentTime=vT(pos);V.playbackRate=rate;V.play().catch(()=>{V.muted=true;sndUI();V.play().catch(()=>{})})}}
+function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);if(vidOK)V.pause();$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
 $('play').addEventListener('click',()=>playing?stop():play());
 $('scrub').addEventListener('input',e=>{stop();pos=+e.target.value;update()});
 $('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now();piReplay()}});
 [...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
 addEventListener('hashchange',stop);
 function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
- $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=`Wiscombe Park 2025 · Class E2`;
+ $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=r.video?'Wiscombe Park · from his GoPro (times measured off the video)':'Wiscombe Park 2025 · Class E2';
  $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' · '+fmt(c.time)+'s';
  const shifts=r.gear.reduce((n,g,i)=>n+(i&&g>r.gear[i-1]?1:0),0);
- const hp=Math.round(spd(r.mph[595/DS])),mt=Math.round(spd(r.mph[880/DS]));
+ const lo=(a,b)=>Math.round(spd(Math.min(...r.mph.slice(a/DS,b/DS)))),hp=lo(570,660),mt=lo(850,905);
  const sg=(a,b)=>(a-b>0?'+':'')+(a-b).toFixed(2);
  const st=[['Run time',fmt(r.time),'s'],['Gap to ghost',sg(r.time,c.time),'s'],['Launch',r.launch.toFixed(2),'s'],['Split 1',r.split.toFixed(2),'s'],['Split 1 to finish',(r.time-r.split).toFixed(2),'s'],['Launch vs ghost',sg(r.launch,c.launch),'s'],['Sawbench minimum*',hp,uu()],['Martini minimum*',mt,uu()]];
  $('rstats').innerHTML=st.map(s=>`<div class="stat"><span class="lab">${s[0]}</span><b class="num">${s[1]}<small>${s[2]}</small></b></div>`).join('');
