@@ -122,14 +122,45 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 
 <style>
 .runs{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
-.run{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:60px;cursor:pointer;transition:border-color .2s}
-.run[aria-pressed=true]{border-color:var(--indigo);box-shadow:inset 3px 0 0 var(--indigo)}
+.run{background:var(--card);border:1px solid var(--line);border-radius:14px;transition:border-color .2s}
+.run.on{border-color:var(--indigo);box-shadow:inset 3px 0 0 var(--indigo)}
 .run .t{font-size:24px;font-weight:300;letter-spacing:-.02em}
 .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--amber);color:#fff;margin-left:4px}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;overflow:hidden}
+.run .sel{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:none;border:0;text-align:left;padding:12px 14px 12px 16px;min-height:60px;cursor:pointer;color:inherit}
+.run .play{width:54px;border:0;border-left:1px solid var(--line);background:none;color:var(--indigo);cursor:pointer;display:grid;place-items:center}
+.run .play svg,.playbtn svg{width:18px;height:18px;fill:currentColor}
+.replay h2{margin:0}
+#replay{scroll-margin-top:118px}
+.rp-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rp-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:12px;align-items:center}
+.replay .map{width:100%;height:auto;max-height:340px;margin:0}
+.m-ghost{fill:var(--amber);opacity:.75}
+.rp-nums{display:flex;flex-direction:column;gap:4px}
+.rp-nums b{font-weight:300;letter-spacing:-.02em}
+.rp-time b{display:block;font-size:34px;line-height:1.05}.rp-time small{font-size:14px;color:var(--muted);margin-left:2px}
+.rp-two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:2px 0 4px}.rp-two b{display:block;font-size:40px;line-height:1}
+.rp-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rp-row b{font-size:20px}
+.rp-nums .bar{margin:0 0 4px}
+.where{margin-top:4px;font-size:13px;font-weight:600;color:var(--indigo);min-height:18px}
+.rp-ctl{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
+.rp-ctl input{flex:1}.rp-ctl .num{min-width:46px;text-align:right}
+.playbtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--indigo);color:#fff;display:grid;place-items:center;cursor:pointer}
+.playbtn svg{width:20px;height:20px}
+@media (min-width:900px){
+ main{max-width:1180px}
+ header{padding-left:max(16px,calc((100vw - 1180px)/2 + 16px));padding-right:max(16px,calc((100vw - 1180px)/2 + 16px))}
+ .runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rgrid{display:grid;grid-template-columns:440px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
+ .rgrid>.card{margin:0}.replay{position:sticky;top:100px}
+ .replay .map{max-height:440px}
+ .fig{height:210px}
+ #v-live.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}#v-live .card{margin:0}
+}
 .head2{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
 .head2 h2{font-size:24px;font-weight:700;margin:0;letter-spacing:-.01em}
 .fig{position:relative;height:190px;margin:4px 0 14px}.fig.sm{height:110px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.map{display:block;height:min(52vh,420px);width:auto;max-width:100%;margin:0 auto;overflow:visible}.m-base{fill:none;stroke:var(--track);stroke-width:44;stroke-linecap:round;stroke-linejoin:round}.m-trail{fill:none;stroke:var(--indigo);stroke-width:44;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 1}.m-lab text{font-size:54px;fill:var(--muted);font-weight:600}.m-dot{fill:var(--amber);stroke:var(--card);stroke-width:14}
+.map{display:block;height:min(52vh,420px);width:auto;max-width:100%;margin:0 auto;overflow:visible}.m-base{fill:none;stroke:var(--track);stroke-width:44;stroke-linecap:round;stroke-linejoin:round}.m-trail{fill:none;stroke:var(--indigo);stroke-width:44;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 1}.m-lab text{font-size:78px;fill:var(--muted);font-weight:600}.m-dot{fill:var(--amber);stroke:var(--card);stroke-width:14}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:6px}.legend b{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
 .read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center}
 .read div{background:var(--bg);border-radius:10px;padding:8px 2px}.read b{display:block;font-size:20px;font-weight:300;line-height:1.1}
@@ -140,17 +171,30 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 <section class="view" id="v-runs" aria-label="Runs">
  <div class="runs" id="rlist"></div>
  <div class="head2"><div><span class="lab" id="rsub">Selected run</span><h2 id="rtitle">Run</h2></div>
-  <label class="lab">Compare with <select id="cmp"></select></label></div>
-<div class="card"><h2>On the hill</h2><svg viewBox="-300 -90 1300 1640" class="map" id="map" role="img" aria-label="Wiscombe Park course map with the car's position"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-base"/><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-trail" id="mTrail" pathLength="1"/><g class="m-lab"><text x="-20" y="1400" text-anchor="end">Start</text><text x="210" y="1480" text-anchor="start">Wis</text><text x="240" y="1170" text-anchor="start">The Esses</text><text x="170" y="760" text-anchor="end">The Gate</text><text x="260" y="500" text-anchor="start">The Esses</text><text x="20" y="-14" text-anchor="start">Sawbench</text><text x="400" y="250" text-anchor="start">Castle Straight</text><text x="660" y="600" text-anchor="middle">Martini</text><text x="710" y="425" text-anchor="start">Finish</text></g><circle r="34" class="m-dot" id="mDot"/></svg></div>
- <div class="card">
-  <div class="legend"><span><b style="background:var(--run)"></b>This run</span><span><b style="background:var(--best)"></b><span id="cmpname">Best</span></span></div>
+  <label class="lab">Ghost <select id="cmp"></select></label></div>
+ <div class="rgrid">
+ <div class="card replay" id="replay">
+  <div class="rp-top"><h2>Replay</h2><span class="seg" id="rspeed"><button data-s="0.5">½×</button><button data-s="1">1×</button><button data-s="2">2×</button></span></div>
+  <div class="rp-body">
+   <svg viewBox="-130 -110 1010 1660" class="map" id="map" role="img" aria-label="Wiscombe Park course map with this run and the ghost run"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-base"/><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-trail" id="mTrail" pathLength="1"/><g class="m-lab"><text x="-120" y="1320" text-anchor="start">Start</text><text x="214" y="1500" text-anchor="start">Wis</text><text x="236" y="1180" text-anchor="start">Esses</text><text x="186" y="770" text-anchor="end">Gate</text><text x="262" y="520" text-anchor="start">Esses</text><text x="70" y="-34" text-anchor="start">Sawbench</text><text x="662" y="624" text-anchor="middle">Martini</text><text x="660" y="340" text-anchor="middle">Finish</text></g><circle r="40" class="m-ghost" id="mGhost"/><circle r="46" class="m-dot" id="mDot"/></svg>
+   <div class="rp-nums">
+    <div class="rp-time"><span class="lab">Time</span><b class="num" id="rt">0.00<small>s</small></b></div>
+    <div class="rp-two"><div><span class="lab">Speed</span><b class="num" id="ss">0</b><small class="lab" id="su">mph</small></div><div><span class="lab">Gear</span><b class="num" id="sg">1</b></div></div>
+    <div class="rp-row"><span class="lab">RPM</span><b class="num" id="sr">0</b></div><div class="bar"><i id="srb"></i></div>
+    <div class="rp-row"><span class="lab">Throttle</span><b class="num" id="st">0%</b></div><div class="bar"><i id="stb"></i></div>
+    <div class="rp-row"><span class="lab">vs ghost</span><b class="num" id="sx">0.00</b></div>
+    <div class="where" id="where">On the line</div>
+   </div>
+  </div>
+  <div class="rp-ctl"><button class="playbtn" id="play" aria-label="Play replay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button><input type="range" id="scrub" min="0" max="183" step="0.01" value="0" aria-label="Position in the run"><span class="num lab" id="sd">0 m</span></div>
+  <div class="legend"><span><b style="background:var(--run)"></b>This run</span><span><b style="background:var(--best)"></b><span id="cmpname">Ghost</span></span></div>
+ </div>
+ <div class="card charts">
   <div class="lab">Speed up the hill</div><div class="fig"><svg id="cs" role="img" aria-label="Speed against distance"></svg></div>
   <div class="lab">Time gained or lost (above the line is slower)</div><div class="fig sm"><svg id="cd" role="img" aria-label="Time delta against distance"></svg></div>
   <div class="lab">RPM and gear</div><div class="fig"><svg id="cr" role="img" aria-label="RPM against distance"></svg></div>
   <div class="lab">Throttle</div><div class="fig sm"><svg id="ct" role="img" aria-label="Throttle against distance"></svg></div>
-  <label class="lab" for="scrub">Scrub through the run: <span class="num" id="sd">0 m</span></label>
-  <input type="range" id="scrub" min="0" max="183" step="1" value="119">
-  <div class="read"><div><span class="lab">Speed</span><b class="num" id="ss">-</b></div><div><span class="lab">RPM</span><b class="num" id="sr">-</b></div><div><span class="lab">Gear</span><b class="num" id="sg">-</b></div><div><span class="lab">Throttle</span><b class="num" id="st">-</b></div><div><span class="lab">Delta</span><b class="num" id="sx">-</b></div></div>
+ </div>
  </div>
  <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div></div>
  <p><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
@@ -224,10 +268,11 @@ function views(){const v=(location.hash||'#live').slice(1);const ok=['live','run
 addEventListener('hashchange',views);
 
 function list(){
- $('rlist').innerHTML=RUNS.map((r,i)=>`<button class="run" data-i="${i}" aria-pressed="${i===sel}"><span><span class="lab">${r.day}</span><br><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}</span><span class="lab num">${Math.round(spd(Math.max(...r.mph)))} ${uu()}</span><span class="t num">${fmt(r.time)}s</span></button>`).join('');
+ $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><span class="lab">${r.day}</span><br><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}</span><span class="lab num">${Math.round(spd(Math.max(...r.mph)))} ${uu()}</span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
  $('cmp').innerHTML=RUNS.map((r,i)=>`<option value="${i}" ${i===cmpI?'selected':''}>${r.day.slice(0,3)} · ${r.name}${i===bestI?' (best)':''}</option>`).join('');
 }
-$('rlist').addEventListener('click',e=>{const b=e.target.closest('.run');if(!b)return;sel=+b.dataset.i;list();detail()});
+$('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();sel=+b.dataset.i;list();detail();
+ if(b.classList.contains('play')){pos=0;update();if(innerWidth<900)$('replay').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(play,innerWidth<900?450:50)}});
 $('cmp').addEventListener('change',e=>{cmpI=+e.target.value;detail()});
 
 function chart(svg,series,o){
@@ -238,8 +283,8 @@ function chart(svg,series,o){
  CORNERS.filter(c=>c.name).forEach((c,j)=>{s+=`<line x1="${X(c.d/DS)}" x2="${X(c.d/DS)}" y1="${pt}" y2="${pt+h}" stroke="var(--line)" stroke-dasharray="2 3"/>${o.lab?`<text x="${X(c.d/DS)+3}" y="${pt+h-6-(j%2)*14}" font-size="11" fill="var(--muted)">${W<480?c.s:c.name}</text>`:''}`});
  [0,300,600,915].forEach(d=>{s+=`<text x="${X(d/DS)}" y="${H-3}" text-anchor="${d?d===915?'end':'middle':'start'}" font-size="11" fill="var(--muted)">${d} m</text>`});
  series.forEach(se=>{const p=se.d.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(Math.max(o.min,Math.min(o.max,v))).toFixed(1)}`).join('');s+=`<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w||2.2}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`});
- const ci=+$('scrub').value;s+=`<line x1="${X(ci)}" x2="${X(ci)}" y1="${pt}" y2="${pt+h}" stroke="var(--ink)" stroke-width="1.5"/>`;
- svg.innerHTML=s;
+ s+=`<line class="cur" x1="${X(pos)}" x2="${X(pos)}" y1="${pt}" y2="${pt+h}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ svg.innerHTML=s;svg._X=X;
 }
 function drawAll(){
  const r=RUNS[sel],c=RUNS[cmpI],d=r.t.map((x,i)=>x-c.t[i]),mx=Math.max(0.3,...d.map(Math.abs));
@@ -249,13 +294,32 @@ function drawAll(){
  const bands=[];let a=0;for(let i=1;i<=N;i++)if(i===N||r.gear[i]!==r.gear[a]){bands.push({a,b:i-1,g:r.gear[a]});a=i}
  chart($('cr'),[{d:c.rpm,c:'var(--best)',dash:1,w:1.5},{d:r.rpm,c:'var(--run)'}],{min:4000,max:11500,ticks:[4000,8000,11500],tf:v=>v/1000+'k',bands});
  chart($('ct'),[{d:r.thr,c:'var(--run)'}],{min:0,max:100,ticks:[0,100],tf:v=>v+'%'});
- scrubRead();
+ update();
 }
-function scrubRead(){const i=+$('scrub').value,r=RUNS[sel],c=RUNS[cmpI],dx=r.t[i]-c.t[i];
- const fr=i/(N-1),mp=$('mTrail'),tl=mp.getTotalLength?mp.getTotalLength():0;mp.style.strokeDasharray=`${fr} 1`;if(tl){const q=mp.getPointAtLength(fr*tl);$('mDot').setAttribute('cx',q.x);$('mDot').setAttribute('cy',q.y)}
- $('sd').textContent=i*DS+' m';$('ss').textContent=Math.round(spd(r.mph[i]));$('sr').textContent=r.rpm[i].toLocaleString();$('sg').textContent=r.gear[i];$('st').textContent=r.thr[i]+'%';
- $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--bad)':dx<-0.005?'var(--good)':''}
-$('scrub').addEventListener('input',drawAll);
+// ---- replay: pos is a fractional index (5 m steps) into the selected run
+let pos=0,playing=false,rate=1,raf=0,startAt=0,e0=0;
+const timeAt=(run,x)=>{const i=Math.min(N-2,Math.floor(x));return run.t[i]+(run.t[i+1]-run.t[i])*(x-i)};
+const idxAt=(run,tt)=>{if(tt<=0)return 0;if(tt>=run.time)return N-1;let lo=0,hi=N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(run.t[m]<=tt)lo=m;else hi=m}return lo+(tt-run.t[lo])/(run.t[hi]-run.t[lo])};
+function whereAt(dist){if(dist>=LEN-2)return 'Finish';const named=CORNERS.filter(c=>c.name);
+ for(const c of named)if(Math.abs(dist-c.d)<=25)return 'Through '+c.name;
+ const nx=named.find(c=>c.d>dist);return dist<20?'Off the line':nx?'Towards '+nx.name:'Up to the finish'}
+function mapAt(el,x){const mp=$('mTrail'),tl=mp.getTotalLength?mp.getTotalLength():0;if(!tl)return;const q=mp.getPointAtLength(x/(N-1)*tl);el.setAttribute('cx',q.x);el.setAttribute('cy',q.y)}
+function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,pos),gi=idxAt(c,el),dx=el-timeAt(c,pos);
+ $('scrub').value=pos;$('sd').textContent=Math.round(pos*DS)+' m';
+ $('mTrail').style.strokeDasharray=`${pos/(N-1)} 1`;mapAt($('mDot'),pos);mapAt($('mGhost'),gi);
+ $('rt').innerHTML=el.toFixed(2)+'<small>s</small>';$('ss').textContent=Math.round(spd(r.mph[i]));$('su').textContent=uu();$('sg').textContent=r.gear[i];
+ $('sr').textContent=r.rpm[i].toLocaleString();$('srb').style.width=(r.rpm[i]/115)+'%';$('st').textContent=r.thr[i]+'%';$('stb').style.width=r.thr[i]+'%';
+ $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--bad)':dx<-0.005?'var(--good)':'';
+ $('where').textContent=whereAt(pos*DS);
+ ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}})}
+function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop();return}raf=requestAnimationFrame(frame)}
+function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
+$('play').addEventListener('click',()=>playing?stop():play());
+$('scrub').addEventListener('input',e=>{stop();pos=+e.target.value;update()});
+$('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now()}});
+[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
+addEventListener('hashchange',stop);
 function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
  $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=`${r.day} · Wiscombe Park, 915 m`;
  $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' ('+c.day.slice(0,3)+')';
@@ -266,7 +330,7 @@ function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
  drawAll()}
 $('copy').addEventListener('click',()=>{const r=RUNS[sel];const csv='distance_m,time_s,speed_mph,rpm,gear,throttle\n'+r.t.map((t,i)=>[i*DS,t.toFixed(3),r.mph[i].toFixed(1),r.rpm[i],r.gear[i],r.thr[i]].join(',')).join('\n');
  navigator.clipboard.writeText(csv).then(()=>$('copied').textContent='Copied',()=>$('copied').textContent='Copy not allowed here')});
-const ro=new ResizeObserver(()=>{if($('v-runs').classList.contains('on'))drawAll()});ro.observe($('cs'));
+const ro=new ResizeObserver(()=>{if($('v-runs').classList.contains('on'))drawAll()});ro.observe($('cs'));pos=119;
 
 let water=46,tick=0;
 function live(){tick++;water=Math.min(86,water+0.18+Math.random()*0.05);
