@@ -7,6 +7,7 @@ Serves the Martini web app at http://<pi>.local:8080 and talks to it over a smal
   GET  /api/hello      who am I, current settings
   GET  /api/events     live state as Server-Sent Events (about 20 a second)
   POST /api/replay     play a run sent by the app (time, rpm, gear, mph, throttle arrays)
+  POST /api/sync       keep a playing replay in step with the app's video  {"t": seconds, "rate": 1}
   POST /api/stop       stop a replay and go back to idling
   POST /api/settings   shift-light points and brightness  {"s1":8800,"s2":10000,"bright":0.15}
   POST /api/test       sweep the lights so you can see they work
@@ -155,10 +156,16 @@ class Engine:
         with self.lock:
             self.run = {k: data[k] for k in ('t', 'rpm', 'gear', 'mph', 'thr')}
             self.run['name'] = str(data.get('name', 'Run'))[:40]
-            self.run['rate'] = float(data.get('rate', 1)) or 1.0
+            self.run['rate'] = max(0.0, min(4.0, float(data.get('rate', 1))))   # 0 = hold at the start until the video gets going
             self.run['start'] = float(data.get('start', 0))
             self.run['wall'] = time.monotonic()
             self.mode = 'replay'
+
+    def sync(self, el, rate):
+        """The app keeps us in step with the video it's playing: 'you should be at el seconds, going at rate'."""
+        with self.lock:
+            if self.mode == 'replay' and self.run:
+                self.run['start'], self.run['wall'], self.run['rate'] = el, time.monotonic(), rate
 
     def stop(self):
         with self.lock:
@@ -431,6 +438,14 @@ def make_handler(engine, settings, hostname):
                     engine.start_replay(data)
                 except Exception:
                     return self._json({'ok': False, 'error': 'bad run'}, 400)
+                return self._json({'ok': True})
+            if self.path == '/api/sync':
+                try:
+                    el, rate = float(data['t']), float(data.get('rate', 1))
+                    assert -5 <= el <= 600 and 0 <= rate <= 4
+                except Exception:
+                    return self._json({'ok': False, 'error': 'bad sync'}, 400)
+                engine.sync(el, rate)
                 return self._json({'ok': True})
             if self.path == '/api/stop':
                 engine.stop(); return self._json({'ok': True})

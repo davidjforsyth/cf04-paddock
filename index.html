@@ -484,9 +484,21 @@ function dashDraw(r,c,i,el,dx,gi){if(!DSH.on)return;const rpm=r.rpm[i],dist=pos*
  const nx=CORNERS.find(k=>k.name&&k.d>dist+3);set('dNx',nx?`${nx.name}  ${Math.round(nx.d-dist)} m`:`Finish  ${Math.max(0,Math.round(LEN-dist))} m`);
  const fin=pos>=N-1.01;$('dFin').hidden=!fin;if(fin){const d=r.time-c.time;set('dFt',r.time.toFixed(2));set('dFd',(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(2)+(cmpI===bestI?' vs best':' vs '+c.name));$('dFd').className='mid dd'+(d>0.005?' up':d<-0.005?' dn':'');set('dFs',`SPLIT 1 ${r.split.toFixed(2)}  ·  TOP ${Math.round(spd(Math.max(...r.mph)))} ${uu().toUpperCase()}`)}
  $('dscrub').value=pos;const ic=playing?'p':'s';if(DSH.last!==ic){DSH.last=ic;$('dplay').innerHTML=playing?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>'}}
-function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
-function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate})}
-function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay();
+// ---- one clock for everything: while a video plays, the video leads; the replay follows it and keeps the Pi's lights in step
+let vSeen=false,playAt=0,lastSync=0,lat=60;
+const vidLead=()=>vidOK&&!V.paused&&!V.ended&&!V.seeking&&V.readyState>=2;
+function elFromVideo(r){if(cur)return Math.max(0,V.currentTime-cur.off);const x=V.currentTime-VID_OFF,T=ONBOARD.T;if(x<=0)return 0;if(x>=T[N-1])return r.time;
+ let lo=0,hi=N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=x)lo=m;else hi=m}return timeAt(r,lo+(x-T[lo])/(T[hi]-T[lo]))}
+function piSync(el,now,force){if(!PI.on||(!force&&now-lastSync<500))return;lastSync=now;const t0=performance.now();
+ piPost('/api/sync',{t:+(el+lat/1000*rate).toFixed(3),rate}).then(j=>{if(j&&j.ok){const half=(performance.now()-t0)/2;lat=Math.min(400,lat*.7+half*.3)}})}
+function frame(now){const r=RUNS[sel];let el;
+ if(vidLead()){el=elFromVideo(r);e0=el;startAt=now;if(!vSeen){vSeen=true;piSync(el,now,true)}}
+ else if(vidOK&&!vSeen&&now-playAt<2500){el=e0;startAt=now}       // waiting for the video to start: everyone holds
+ else el=e0+(now-startAt)/1000*rate;
+ if(vSeen||!vidOK)piSync(el,now);
+ pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
+function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate:vidOK&&!vSeen?0:rate})}
+function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playAt=startAt;vSeen=false;playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay();
  if(vidOK){V.currentTime=Math.max(0,vT(pos));V.playbackRate=vRate();V.play().catch(()=>{V.muted=true;sndUI();V.play().catch(()=>{})})}}
 function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);if(vidOK)V.pause();$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay');if(DSH.on)update()}
 $('play').addEventListener('click',()=>playing?stop():play());

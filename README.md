@@ -43,7 +43,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | **Dash** | A 5-inch, 800 × 480 race dash for above the steering wheel (the same size as AiM's MXS), playing any run: 10 shift lights, revs bar, huge gear, speed, run time, live gap to his best, Split 1, water and battery, and a strip showing where he is on the hill and what's next. Full screen on a laptop. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
 | **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
-| **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay** on the phone. |
+| **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay and the video**: while a video plays it sets the pace, and the page nudges the Pi twice a second (allowing for the Wi-Fi delay), so the lights change as he changes gear on screen. |
 | **Live** | Warm-up in the paddock: water temperature with a "Ready to run" signal, RPM, gear, battery, air temperature. |
 | **Downloads** | Every run is saved on the Pi as a CSV file. Download one, or all of them as a zip, over Wi-Fi, the hotspot or a USB cable. |
 

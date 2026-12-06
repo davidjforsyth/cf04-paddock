@@ -114,7 +114,7 @@ The Runs screen shows a **Logs on the car** card when Martini is opened from the
 
 ## Showing Andrew
 
-- **Runs** → press play on any run: the replay and the Blinkt! run together, lights climbing and flashing at each shift.
+- **Runs** or **Dash** → press play on any run: the video, the replay and the Blinkt! run together, lights climbing and flashing as he changes gear on screen. The page keeps the Pi in step twice a second, and if the video pauses to load, the lights wait for it.
 - **Setup** → move *First light at* / *Shift at* and the Pi changes straight away. *Test lights* runs a sweep.
 - **Live** → the Pi's own readings (pretend for now).
 - Add it to the iPhone home screen from Safari's share menu for the green Martini icon.
