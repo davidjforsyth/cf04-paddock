@@ -64,7 +64,17 @@ and swap the Blinkt! for the Inky pHAT.
    sudo systemctl enable --now martini
    ```
 
-To update later: `cd ~/martini && git pull && sudo systemctl restart martini`
+### Updating
+
+SSH in and type **`update`** from any folder. It pulls the latest from GitHub, checks the new code, restarts Martini only if it changed, and checks it comes back. If the new version has a mistake in it or doesn't start, it puts the old one back. `update --restart` restarts Martini even when nothing's changed.
+
+First time only, to set up the shortcut:
+
+```bash
+cd ~/martini && git pull && bash pi/update.sh
+```
+
+From the Mac without logging in: `ssh pizero2 update`.
 
 ## Other ways to connect: hotspot and USB cable
 

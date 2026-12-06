@@ -25,6 +25,10 @@ sed -e "s#/home/davidjforsyth/martini#$USER_HOME/$(basename "$(dirname "$HERE")"
   "$HERE/martini.service" > /etc/systemd/system/martini.service
 systemctl daemon-reload
 systemctl enable martini >/dev/null 2>&1
+# one-word updates from any folder:  update
+if [ ! -e /usr/local/bin/update ] || [ "$(readlink -f /usr/local/bin/update)" = "$HERE/update.sh" ]; then
+  ln -sf "$HERE/update.sh" /usr/local/bin/update && echo "Shortcut added: type  update  to get the latest Martini."
+fi
 echo
 echo "Done. Now:  sudo shutdown -h now"
 echo "Take the Inky pHAT off, fit the Blinkt!, power back on."

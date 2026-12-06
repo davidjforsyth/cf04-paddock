@@ -180,6 +180,7 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | [`pi/setup-connectivity.sh`](pi/setup-connectivity.sh) | Adds the Martini hotspot and the USB-cable network |
 | [`pi/add-wifi.sh`](pi/add-wifi.sh) | Saves another Wi-Fi network ahead of time |
 | [`pi/martini.service`](pi/martini.service) | Starts Martini when the Pi boots |
+| [`pi/update.sh`](pi/update.sh) | The `update` command on the Pi: pull, check, restart, and put the old version back if anything goes wrong |
 | [`pi/switch-to-martini.sh`](pi/switch-to-martini.sh), [`pi/switch-to-inky.sh`](pi/switch-to-inky.sh) | Swap the Zero 2 between Martini and the Inky dashboard without losing either |
 | [`docs/`](docs/) | The pictures in this README |
 
