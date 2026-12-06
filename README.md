@@ -100,8 +100,8 @@ Prices checked **6 December 2026**, including VAT, mostly from The Pi Hut, Waves
 | Raspberry Pi Zero 2 W | Already got | ~~£14.40~~ |
 | Pimoroni Blinkt! | Already got (8 LEDs, stands in for the shift lights) | ~~owned~~ |
 | SanDisk High Endurance microSD, 32GB | Built for constant writing | £9–11 |
-| Micro-USB to USB-C lead | Already got | ~~owned~~ |
-| **New spend** | | **≈ £10** |
+| USB-C (female) to micro-USB (male) adapter | Plugs into the Zero's **USB** port (the middle one, not PWR), so any USB-C cable connects a phone or laptop. Get one sold for **data / OTG**: charge-only ones won't work | *est.* £5 |
+| **New spend** | | **≈ £15** |
 
 ### Option B: in the car, the Pi does everything ⭐ recommended
 
@@ -123,6 +123,19 @@ Prices checked **6 December 2026**, including VAT, mostly from The Pi Hut, Waves
 | | With the UPS HAT | **≈ £100** |
 
 > The cheapest CAN board works out *more* expensive once you add the converter it needs, so the isolated board (B) is both the safest and the best value.
+
+#### Fitting the CAN HAT (B)
+
+- **Power and CAN from the car's plug:** pin 1 (12V, ignition) and pin 2 (ground) go to the HAT's 8–28V screw terminal, which powers the Pi too. Pin 4 (CAN High) goes to H and pin 3 (CAN Low) to L.
+- **Take the 120Ω jumper off.** The car's CAN bus is already terminated at each end; the Pi is just listening in the middle.
+- **On the Pi**, add to `/boot/firmware/config.txt` (Waveshare's settings), then reboot:
+  ```
+  dtparam=spi=on
+  dtoverlay=mcp2515-can0,oscillator=16000000,interrupt=25,spimaxfrequency=1000000
+  ```
+  Then the car's data appears as `can0` at 500 kbit/s. Martini will open it listen-only, so it can never send anything to the ECU.
+- **The Blinkt! and this HAT clash on GPIO 24** (the HAT's RS485 chip drives it). So don't fit both at once: the bench demo is Blinkt! only. In the car, wire the light strip to two other pins and start Martini with `--pins 5,6`.
+- The HAT is a full-size board (65 × 56.5 mm), so it overhangs the Zero. Fine in a box, and it needs the Zero to have header pins.
 
 ### Option C: race-ready, two boxes and GPS
 

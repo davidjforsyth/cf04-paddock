@@ -39,13 +39,17 @@ class Lights:
     """Eight APA102 pixels. Tries the blinkt library, then gpiozero, else draws in the terminal."""
     DAT, CLK = 23, 24                              # Blinkt! pins (BCM numbering)
 
-    def __init__(self, enabled=True):
+    def __init__(self, enabled=True, pins=None):
         self.kind = 'terminal'
+        if pins:                                   # a strip wired to other pins (the CAN HAT (B) uses GPIO 24)
+            self.DAT, self.CLK = pins
         self.px = [(0, 0, 0)] * 8
         self.last = None
         if not enabled:
             return
         try:
+            if (self.DAT, self.CLK) != (23, 24):
+                raise ImportError('the blinkt library only drives GPIO 23/24')
             import blinkt
             blinkt.set_clear_on_exit(True)
             self.blinkt, self.kind = blinkt, 'blinkt'
@@ -452,9 +456,16 @@ def main():
     ap = argparse.ArgumentParser(description='Martini shift lights and live feed')
     ap.add_argument('--port', type=int, default=8080)
     ap.add_argument('--no-leds', action='store_true', help='no hardware: draw the lights in the terminal')
+    ap.add_argument('--pins', default='23,24', help='light strip data,clock pins (BCM). Blinkt! is 23,24; '
+                    'with the Waveshare CAN HAT (B) fitted use e.g. 5,6, as the HAT drives GPIO 24')
     a = ap.parse_args()
+    try:
+        pins = tuple(int(x) for x in a.pins.split(','))
+        assert len(pins) == 2
+    except (ValueError, AssertionError):
+        ap.error('--pins wants two numbers, e.g. --pins 5,6')
     settings = load_settings()
-    lights = Lights(enabled=not a.no_leds)
+    lights = Lights(enabled=not a.no_leds, pins=pins)
     engine = Engine(lights, settings)
     host = socket.gethostname()
     threading.Thread(target=engine.loop, daemon=True).start()
