@@ -197,6 +197,19 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | [`pi/switch-to-martini.sh`](pi/switch-to-martini.sh), [`pi/switch-to-inky.sh`](pi/switch-to-inky.sh) | Swap the Zero 2 between Martini and the Inky dashboard without losing either |
 | [`docs/`](docs/) | The pictures in this README |
 
+### Ideas for later: a small screen
+
+Andrew's car already has a shift light and a gear display, so those stay as future options. A small screen could add what they can't: water temperature and a **Ready to run** sign in the paddock, a warning on the hill only if something's wrong, and the run time, gap to his best and peak water temperature over the line.
+
+| Screen | Why | Price |
+|---|---|---:|
+| **Adafruit SHARP Memory Display 2.7" (400 × 240)** ⭐ | Reflective, like e-paper but refreshes like an LCD: readable in sunshine, tiny power. Black on grey. Joins the CAN board's SPI bus on its own chip-select (GPIO 7), so no clash | £43.20 |
+| Pimoroni 1.12" mono OLED (128 × 128, I²C) | Cheap, bright and sharp in the shade, but small (20 mm square) and washes out in sun. Uses the I²C pins, which are free | £17.40 |
+
+- **Where it goes matters more than which screen.** On top of the box behind his seat, he can't see it. Either the box goes where he can see it, or the screen sits on the dash with a short cable (under about 30 cm for SPI). Further than that, Option C's little RP2350-CAN board can sit by the screen and read the CAN bus itself.
+- What it can show depends on what the 9A4 broadcasts (water, battery, air temperature, throttle, revs, gear). There are no oil sensors on the car.
+- Mount it on foam: hillclimb cars shake.
+
 ## Next steps
 
 - [x] Check the car's CAN socket pinout (SBD's wiring sheet)
