@@ -1,0 +1,169 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Martini: data, replays and shift lights for Andrew Forsyth's OMS CF04 hillclimb car" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://davidjforsyth.github.io/cf04-paddock/"><img alt="Try the live demo" src="https://img.shields.io/badge/try_it-live_demo-1E5B45?style=for-the-badge"></a>
+  <img alt="Raspberry Pi Zero 2 W" src="https://img.shields.io/badge/Raspberry_Pi-Zero_2_W-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white">
+  <img alt="Python standard library only" src="https://img.shields.io/badge/Python-stdlib_only-3776AB?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="Status: prototype" src="https://img.shields.io/badge/status-prototype-F0953A?style=for-the-badge">
+</p>
+
+**Martini** is a home-built data system for Andrew Forsyth's **OMS CF04** single-seater (1400cc Suzuki Hayabusa engine, MBE 9A4 ECU), named after the last corner at **Wiscombe Park** before the finish.
+
+A small Raspberry Pi in the car listens to the ECU, drives a row of **shift lights**, and records every run. In the paddock, a phone or laptop connects to it and Martini shows the run back: speed, RPM, gear and throttle up the hill, raced against a **ghost** of his best run, with the course guide's tips for each corner.
+
+> **Where it's at:** the app and the Pi service work today on the bench (Pi Zero 2 W with a Blinkt! as the shift lights). Run times and splits are Andrew's real Wiscombe 2025 timings; the traces between them are simulated until the Pi is logging from the car.
+
+---
+
+## Screens
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/img/intro.png" alt="Intro: the Wiscombe course draws itself in, then the Martini name slides in" width="200"><br><b>Intro</b><br><sub>The course draws in and the car runs the hill</sub></td>
+    <td align="center" width="25%"><img src="docs/img/runs.png" alt="Runs: Andrew's four Wiscombe 2025 runs with launch and split times" width="200"><br><b>Runs</b><br><sub>Real launch, split and finish times</sub></td>
+    <td align="center" width="25%"><img src="docs/img/replay.png" alt="Replay: course map with this run and the ghost, live speed, gear, RPM and gap" width="200"><br><b>Replay</b><br><sub>Race the ghost, with tips for every corner</sub></td>
+    <td align="center" width="25%"><img src="docs/img/setup.png" alt="Setup: shift-light points, brightness, warnings and connection options" width="200"><br><b>Setup</b><br><sub>Shift points go straight to the lights</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/img/macbook.png" alt="Martini on a MacBook: the replay panel beside speed, time-gap, RPM and throttle charts" width="100%"><br>
+  <sub>On a MacBook the replay sits beside the charts: watch the dot go round while every chart's cursor moves with it.</sub>
+</p>
+
+### What it does
+
+| | |
+|---|---|
+| **Replays** | Play any run in real time (or ½× / 2×). Speed, gear, RPM, throttle and the gap to the ghost update as it goes, and a tip for that part of the hill appears underneath. |
+| **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
+| **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
+| **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay** on the phone. |
+| **Live** | Warm-up in the paddock: water temperature with a "Ready to run" signal, RPM, gear, battery, air temperature. |
+| **Downloads** | Every run is saved on the Pi as a CSV file. Download one, or all of them as a zip, over Wi-Fi, the hotspot or a USB cable. |
+
+---
+
+## How it works
+
+<p align="center"><img src="docs/how-it-works.svg" alt="How Martini works" width="100%"></p>
+
+1. The **MBE 9A4** broadcasts its live data on the car's CAN bus at 500 kbit/s. The channels are set in MBE's Easimap software.
+2. The **Pi Zero 2 W** listens on a CAN board (listen-only, so it can never interfere with the ECU), drives the shift lights and saves each run.
+3. **Martini** (one web page, no app store) is served by the Pi. Open it on a phone or laptop over home Wi-Fi, the Pi's own **Martini-CF04** hotspot, or a USB cable.
+
+| Connection | When | Open |
+|---|---|---|
+| Home Wi-Fi | At home, or any Wi-Fi saved on the Pi | `http://RaspberryPiZero2.local:8080` |
+| Martini hotspot | Anywhere else: comes on by itself when no saved Wi-Fi is found | join **Martini-CF04**, then `http://10.42.0.1:8080` |
+| USB cable | Phone or laptop into the Pi's data port | `http://10.55.0.1:8080` |
+
+---
+
+## Hardware
+
+Prices checked **6 December 2026**, including VAT, mostly from The Pi Hut, Waveshare, SK Pang, Sealey and PriceSpy. They change, so treat them as a guide. *Est.* means an estimate for a generic part.
+
+### Option A: bench demo (what's running now)
+
+| Part | Notes | Price |
+|---|---|---:|
+| Raspberry Pi Zero 2 W | Already got | ~~£14.40~~ |
+| Pimoroni Blinkt! | Already got (8 LEDs, stands in for the shift lights) | ~~owned~~ |
+| SanDisk High Endurance microSD, 32GB | Built for constant writing | £9–11 |
+| Micro-USB to USB-C lead | Already got | ~~owned~~ |
+| **New spend** | | **≈ £10** |
+
+### Option B: in the car, the Pi does everything ⭐ recommended
+
+| Part | Choice | Price |
+|---|---|---:|
+| Raspberry Pi Zero 2 W | Already got (needs header pins) | ~~£14.40~~ |
+| **CAN board** | **Waveshare Isolated RS485 CAN HAT (B)**: takes 8–28V straight from the car and powers the Pi, isolated, fused, surge protection | **£20.30** |
+| | *or* Waveshare RS485 CAN HAT: cheapest board, but needs the 5V converter below | £13.50 |
+| | *or* SK Pang PiCAN FD Zero with 1A SMPS: Pi Zero-sized, 6–20V in (sold out when checked) | £58.68 |
+| 5V converter | Pololu D24V22F5 (only with the cheapest CAN board) | £18.20 |
+| Safe shutdown | Read-only SD card set-up: free. *Or* Waveshare UPS HAT (C), a small battery that lets the Pi shut down cleanly when the ignition goes off | £0 / £23.10 |
+| Car plug | 4-way Superseal, male and female housings, terminals and seals | £2–5 |
+| Shift-light LEDs | APA102 / SK9822 strip, 1m at 60 per metre (cut 8–10 off, plenty of spares) | £14.40 |
+| Light bar | Aluminium channel with diffuser | *est.* £6 |
+| Enclosure | Small sealed (IP65) box, rubber mounts | *est.* £10 |
+| Fuse and wiring | Inline fuse holder, 2A fuse, automotive wire, heat-shrink | *est.* £8 |
+| SD card | SanDisk High Endurance 32GB | £10 |
+| **Total** | Recommended board, read-only SD | **≈ £75** |
+| | With the UPS HAT | **≈ £100** |
+
+> The cheapest CAN board works out *more* expensive once you add the converter it needs, so the isolated board (B) is both the safest and the best value.
+
+### Option C: race-ready, two boxes and GPS
+
+Everything in **Option B**, plus:
+
+| Part | Why | Price |
+|---|---|---:|
+| Waveshare RP2350-CAN board | Runs the shift lights on its own: instant on, no SD card, doesn't care when the power's cut. The Pi becomes the logger and Wi-Fi box | £9.60 |
+| 5V converter for it | Pololu D24V10F5, 1A | £12.50 |
+| 10Hz GPS | Adafruit Ultimate GPS PA1616D, *or* u-blox MAX-M10S breakout. True speed and position, lines runs up properly | £28.80 |
+| GPS antenna | Active patch antenna | *est.* £10 |
+| Motion sensor | 6-axis accelerometer/gyro on I²C: braking and cornering forces | *est.* £12 |
+| Small screen (optional) | Pimoroni Display HAT Mini, 2" IPS (needs tweaks on current Pi OS) | £18.90 |
+| **Total** | Option B + all of the above | **≈ £150–£190** |
+
+---
+
+## Wiring
+
+<p align="center"><img src="docs/wiring.svg" alt="Wiring diagram" width="100%"></p>
+
+- **One plug for power and data.** SBD's wiring sheet for connecting MBE 9A-series ECUs to displays and loggers uses a 4-way Superseal: **1** 12V ignition, **2** ground, **3** CAN low, **4** CAN high. Check every pin with a meter before connecting anything.
+- **Fuse** the 12V feed (2A) close to the plug.
+- **Listen-only:** the CAN board is set never to transmit, so the Pi can't upset the ECU.
+- **Solder** the joints and **rubber-mount** the box. A single-seater shakes everything.
+- Ask the **scrutineer** before the first event: extra electrics need to be secure and fused.
+
+---
+
+## Try it
+
+**In a browser, no hardware:** **[davidjforsyth.github.io/cf04-paddock](https://davidjforsyth.github.io/cf04-paddock/)** (demo mode). Add it to the iPhone home screen from Safari's share menu.
+
+**On a Pi Zero 2 W with a Blinkt!:**
+
+```bash
+sudo apt install -y git python3-gpiozero
+git clone https://github.com/davidjforsyth/cf04-paddock ~/martini
+python3 ~/martini/pi/martini_pi.py            # lights sweep, then open http://RaspberryPiZero2.local:8080
+```
+
+Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a relative's) is in **[pi/README.md](pi/README.md)**.
+
+---
+
+## What's in here
+
+| File | What it is |
+|---|---|
+| [`index.html`](index.html) | The whole Martini app: one page, no build step |
+| [`pi/martini_pi.py`](pi/martini_pi.py) | The Pi service: shift lights, live feed, replays, settings, run logs (Python standard library only) |
+| [`pi/setup-connectivity.sh`](pi/setup-connectivity.sh) | Adds the Martini hotspot and the USB-cable network |
+| [`pi/add-wifi.sh`](pi/add-wifi.sh) | Saves another Wi-Fi network ahead of time |
+| [`pi/martini.service`](pi/martini.service) | Starts Martini when the Pi boots |
+| [`docs/`](docs/) | The pictures in this README |
+
+## Next steps
+
+- [ ] Check the car's CAN socket pinout and see what the 9A4 is already broadcasting (Easimap)
+- [ ] Decode the stream: RPM, gear, water temperature, throttle, battery
+- [ ] Swap the pretend engine in `martini_pi.py` for the real CAN feed, and log real runs
+- [ ] Bright shift-light bar for the cockpit
+- [ ] GPS, so replays line up with the real distance up the hill
+- [ ] Confirm the Split 1 position (placed at about 410 m, in the Esses)
+
+## Credits
+
+- Timings: Andrew's official Wiscombe Park 2025 results (Class E2).
+- Course shape traced from the *Speedscene* "Drive it: Wiscombe Park Hillclimb" map; the corner tips in the replay are written in our own words from that guide.
+- Connector pinout from SBD Motorsport's MBE 9A-series CAN wiring sheet.
+- Built by David Forsyth, for his brother.

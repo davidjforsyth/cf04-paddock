@@ -61,7 +61,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .course .trk.go{animation:ink 1.5s cubic-bezier(.45,0,.2,1) forwards}
 .course circle{fill:#F0953A;opacity:0}
 #splash .word{justify-content:center;margin-top:20px;font-size:clamp(44px,13vw,60px);color:#F3EFE6}
-.sp-leds{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:62%;margin:20px auto 10px}
+.sp-leds{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:62%;margin:20px auto 10px}
 .sp-leds i{height:9px;border-radius:5px;background:rgba(243,239,230,.14)}
 .sp-leds.go i{animation:led .9s ease-out var(--d) forwards}
 #spStat{margin:0;font-size:13px;letter-spacing:.02em;color:rgba(243,239,230,.7);min-height:20px}
@@ -72,7 +72,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 <div id="splash" aria-hidden="true"><div class="in">
  <svg viewBox="-60 -60 780 1560" class="course" id="spMk"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="trk" pathLength="1"/><circle r="52" id="spDot"><animateMotion id="spRun" begin="indefinite" dur="1.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".4 0 .3 1" path="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410"/></circle></svg>
  <div class="word" id="spWord"><span>M</span><span>a</span><span>r</span><span>t</span><span>i</span><span>n</span><span>i</span></div>
- <div class="sp-leds" id="spLeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="sp-leds" id="spLeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p id="spStat">Looking for the car…</p>
 </div></div>
 <header>
@@ -383,7 +383,7 @@ $('units').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 const navEl=document.querySelector('nav'),head=document.querySelector('header'),conn=document.querySelector('.conn'),wide=matchMedia('(min-width:900px)');
 const place=()=>{if(wide.matches)head.insertBefore(navEl,conn);else document.body.insertBefore(navEl,document.querySelector('script'))};place();wide.addEventListener('change',place);
-const LEDC=['#3fbf6a','#3fbf6a','#3fbf6a','#F0C23A','#F0C23A','#F0C23A','#F0C23A','#E5483B','#E5483B','#E5483B'];
+const LEDC=['#3fbf6a','#3fbf6a','#3fbf6a','#F0C23A','#F0C23A','#F0C23A','#E5483B','#E5483B'];
 let spT=[];
 const ease='cubic-bezier(.2,.7,.2,1)';
 function brandIn(mk,letters,t0){
