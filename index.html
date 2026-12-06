@@ -251,7 +251,7 @@ function sim(f){
 }
 // Andrew's real timings, Wiscombe Park 2025 (Class E2). Launch, Split 1 and finish are real;
 // the speed/RPM/throttle traces between them are simulated and stretched to fit those times.
-const LAUNCH_I=4,SPLIT_I=82; // launch beam ~20 m (64 ft); Split 1 assumed ~410 m
+const LAUNCH_I=4,SPLIT_I=82; // launch beam ~20 m (64 ft); Split 1 is in the Esses, placed ~410 m
 function fit(r,T){const k=[[0,0],[LAUNCH_I,T[0]],[SPLIT_I,T[1]],[N-1,T[2]]],t=r.t.slice(),mph=r.mph.slice();
  for(let s=0;s<3;s++){const[a,Ta]=k[s],[b,Tb]=k[s+1],o=r.t[b]-r.t[a],sc=(Tb-Ta)/o;
   for(let i=a;i<=b;i++){t[i]=Ta+(r.t[i]-r.t[a])*sc;if(i>a||s===0)mph[i]=r.mph[i]/sc}}
@@ -391,7 +391,7 @@ function intro(){const sp=$('splash');spT.forEach(clearTimeout);spT=[];
 $('splash').addEventListener('click',()=>{spT.forEach(clearTimeout);$('splash').classList.add('out');setTimeout(()=>{$('splash').style.display='none'},600)});
 $('mark').addEventListener('click',intro);
 setup();list();detail();views();intro();
-$('ideal').innerHTML=`Best possible from his best sections: <b class="num" style="color:var(--ink)">${IDEAL.toFixed(2)}s</b> (launch ${SEC[0].toFixed(2)} + to Split 1 ${SEC[1].toFixed(2)} + to the finish ${SEC[2].toFixed(2)}), ${(RUNS[bestI].time-IDEAL).toFixed(2)}s quicker than his best.`;
+$('ideal').innerHTML=`Best possible from his best sections: <b class="num" style="color:var(--ink)">${IDEAL.toFixed(2)}s</b> (launch ${SEC[0].toFixed(2)} + to Split 1 ${SEC[1].toFixed(2)} + to the finish ${SEC[2].toFixed(2)}), ${(RUNS[bestI].time-IDEAL).toFixed(2)}s quicker than his best. Hill record: 31.77s, Matt Ryder (Gould GR59), 2024.`;
 }
 </script>
 </body>
