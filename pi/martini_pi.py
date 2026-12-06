@@ -10,6 +10,7 @@ Serves the Martini web app at http://<pi>.local:8080 and talks to it over a smal
   POST /api/stop       stop a replay and go back to idling
   POST /api/settings   shift-light points and brightness  {"s1":9000,"s2":10800,"bright":0.15}
   POST /api/test       sweep the lights so you can see they work
+  GET  /api/logs       runs saved on the Pi;  GET /logs/<file>.csv  one run;  GET /logs.zip  all of them
 
 No car yet, so while idle it pretends to be a warm-up in the paddock: idling with the odd blip.
 Later the idle/replay source gets swapped for the real CAN feed from the MBE 9A4.
@@ -18,12 +19,15 @@ Standard library only. For the lights it uses the `blinkt` library if it is inst
 otherwise drives the APA102 LEDs directly with gpiozero. Run with --no-leds to test without
 any hardware (the lights are drawn in the terminal instead).
 """
-import argparse, json, math, os, random, socket, sys, threading, time
+import argparse, io, json, math, os, random, re, socket, sys, threading, time, zipfile
+from datetime import datetime
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.dirname(HERE)                  # repo root, where index.html lives
 SETTINGS_FILE = os.path.join(HERE, 'settings.json')
+LOG_DIR = os.path.join(HERE, 'logs')
+USB_NET, HOTSPOT_NET = '10.55.0.', '10.42.0.'      # set up by setup-connectivity.sh
 DEFAULTS = {'s1': 9000, 's2': 10800, 'bright': 0.15}
 
 # ---------------------------------------------------------------- lights
@@ -165,6 +169,7 @@ class Engine:
                 # chequered flourish at the finish, then back to idle
                 if not self.finished_at:
                     self.finished_at = now
+                    save_log(run)
                 k = int((now - self.finished_at) * 10)
                 px = [GREEN if (j + k) % 2 else (0, 0, 0) for j in range(8)]
                 self.lights.show(px, br)
@@ -196,6 +201,47 @@ class Engine:
             except Exception as e:                   # never let the lights loop die
                 print('tick error:', e, file=sys.stderr)
             time.sleep(0.02)
+
+
+# ---------------------------------------------------------------- logs
+# In the prototype the Pi "records" each replay it plays, so the download side can be shown.
+# Once it's on the car, the CAN logger writes these files instead.
+SAFE = re.compile(r'^[A-Za-z0-9_-]{1,80}\.csv$')
+
+
+def save_log(run):
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        slug = re.sub(r'[^A-Za-z0-9]+', '-', run['name']).strip('-').lower() or 'run'
+        name = f"{datetime.now():%Y-%m-%d_%H%M%S}_{slug}.csv"
+        with open(os.path.join(LOG_DIR, name), 'w') as f:
+            f.write('distance_m,time_s,speed_mph,rpm,gear,throttle\n')
+            for i in range(len(run['t'])):
+                f.write(f"{i*5},{run['t'][i]},{run['mph'][i]},{run['rpm'][i]},{run['gear'][i]},{run['thr'][i]}\n")
+        files = sorted(os.listdir(LOG_DIR))
+        for old in files[:-200]:                    # keep the newest 200
+            os.remove(os.path.join(LOG_DIR, old))
+    except Exception as e:
+        print('could not save log:', e, file=sys.stderr)
+
+
+def list_logs():
+    try:
+        out = []
+        for n in sorted(os.listdir(LOG_DIR), reverse=True):
+            if SAFE.match(n):
+                st = os.stat(os.path.join(LOG_DIR, n))
+                out.append({'name': n, 'size': st.st_size, 'time': int(st.st_mtime)})
+        return out
+    except FileNotFoundError:
+        return []
+
+
+def link_type(ip):
+    if ip.startswith(USB_NET): return 'usb'
+    if ip.startswith(HOTSPOT_NET): return 'hotspot'
+    if ip in ('127.0.0.1', '::1'): return 'local'
+    return 'wifi'
 
 
 # ---------------------------------------------------------------- web
@@ -234,6 +280,14 @@ def make_handler(engine, settings, hostname):
             self.end_headers()
             self.wfile.write(body)
 
+        def _file(self, data, ctype, name):
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Disposition', f'attachment; filename="{name}"')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
         def _body(self):
             n = int(self.headers.get('Content-Length') or 0)
             if n > 200_000:
@@ -242,7 +296,22 @@ def make_handler(engine, settings, hostname):
 
         def do_GET(self):
             if self.path.startswith('/api/hello'):
-                return self._json({'app': 'martini', 'host': hostname, 'lights': engine.lights.kind, **settings})
+                return self._json({'app': 'martini', 'host': hostname, 'lights': engine.lights.kind,
+                                   'via': link_type(self.client_address[0]), **settings})
+            if self.path.startswith('/api/logs'):
+                return self._json(list_logs())
+            if self.path == '/logs.zip':
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+                    for l in list_logs():
+                        z.write(os.path.join(LOG_DIR, l['name']), l['name'])
+                return self._file(buf.getvalue(), 'application/zip', f'martini-logs-{datetime.now():%Y-%m-%d}.zip')
+            if self.path.startswith('/logs/'):
+                n = self.path[6:].split('?')[0]
+                if not SAFE.match(n) or not os.path.isfile(os.path.join(LOG_DIR, n)):
+                    return self.send_error(404)
+                with open(os.path.join(LOG_DIR, n), 'rb') as f:
+                    return self._file(f.read(), 'text/csv', n)
             if self.path.startswith('/api/events'):
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/event-stream')

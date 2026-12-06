@@ -197,6 +197,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   <div class="lab">Throttle</div><div class="fig sm"><svg id="ct" role="img" aria-label="Throttle against distance"></svg></div>
  </div>
  </div>
+ <div class="card" id="logsCard" hidden><div class="rp-top"><h2>Logs on the car</h2><a class="btn" id="zip" href="/logs.zip" download style="display:inline-grid;place-items:center;text-decoration:none">Download all</a></div><p class="lab" style="margin:0 0 6px">Saved on the Pi. Download over Wi-Fi, the hotspot or the USB cable.</p><div class="logs" id="logs"></div></div>
  <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div><p class="lab" style="margin:10px 0 0">Times and splits are from the official timing. * Worked out from the simulated trace, so only a guide.</p></div>
  <p><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
 </section>
@@ -205,6 +206,8 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}.row input{grid-column:1/-1}.row output{font-weight:600}
 .leds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 0 8px}.leds i{height:14px;border-radius:7px;background:var(--track);transition:background .08s}
+.ways{display:flex;flex-direction:column;gap:8px}.way{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid transparent}.way b{font-weight:600}.way span{font-size:13px;color:var(--muted)}.way code{font-size:13px;color:var(--indigo);overflow-wrap:anywhere}.way.now{border-color:var(--indigo)}.way.now b::after{content:" · connected this way";color:var(--indigo);font-weight:600;font-size:13px}
+.logs{display:flex;flex-direction:column}.log{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.log:last-child{border:0}.log a{color:var(--indigo);font-weight:600;text-decoration:none;white-space:nowrap}
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 14px;min-height:34px;border-radius:999px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
 </style>
 <section class="view" id="v-setup" aria-label="Setup">
@@ -221,6 +224,14 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   <div class="row"><label for="w2">Ready to run above</label><output class="num" id="w2o"></output><input type="range" id="w2" min="50" max="85" step="1"></div>
   <div class="row"><label for="w3">Battery low below</label><output class="num" id="w3o"></output><input type="range" id="w3" min="11" max="13" step="0.1"></div>
   <div class="row"><span>Speed units</span><span class="seg" id="units"><button data-u="mph">mph</button><button data-u="kmh">km/h</button></span></div>
+ </div>
+ <div class="card"><h2>Connecting to the car</h2>
+  <p class="lab" id="viaT" style="margin:-4px 0 6px">Not connected: this copy of Martini is running in demo mode.</p>
+  <div class="ways" id="ways">
+   <div class="way" data-via="wifi"><b>Home Wi-Fi</b><span>Pi and phone on the same Wi-Fi</span><code>http://RaspberryPiZero2.local:8080</code></div>
+   <div class="way" data-via="hotspot"><b>Martini hotspot</b><span>In the paddock: join the Wi-Fi network <q>Martini-CF04</q></span><code>http://10.42.0.1:8080</code></div>
+   <div class="way" data-via="usb"><b>USB cable</b><span>Phone or laptop into the Pi's data port</span><code>http://10.55.0.1:8080</code></div>
+  </div>
  </div>
  <p class="lab">When Martini is opened from the Pi, shift-light changes go straight to the Blinkt! lights.</p>
 </section>
@@ -325,7 +336,7 @@ function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,p
 function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
 function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate})}
 function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay()}
-function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');playing=false;cancelAnimationFrame(raf);$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
+function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
 $('play').addEventListener('click',()=>playing?stop():play());
 $('scrub').addEventListener('input',e=>{stop();pos=+e.target.value;update()});
 $('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now();piReplay()}});
@@ -400,12 +411,17 @@ const PI={on:false,host:'',lights:'',state:null,rate:0,n:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function piPost(path,body){if(!PI.on)return Promise.resolve(null);return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(r=>r.json()).catch(()=>null)}
 let setT=0;function piSettings(){clearTimeout(setT);setT=setTimeout(()=>piPost('/api/settings',{s1:S.s1,s2:S.s2,bright:S.br/100}),150)}
+const VIA={wifi:'home Wi-Fi',hotspot:'the Martini hotspot',usb:'the USB cable',local:'this computer'};
+async function loadLogs(){if(!PI.on)return;try{const L=await (await fetch('/api/logs',{cache:'no-store'})).json();$('logsCard').hidden=false;
+ $('logs').innerHTML=L.length?L.slice(0,30).map(l=>`<div class="log"><span><b style="font-weight:600">${esc(l.name.replace(/^\d{4}-\d\d-\d\d_\d{6}_/,'').replace(/\.csv$/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()))}</b><br><span class="lab num">${new Date(l.time*1000).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${(l.size/1024).toFixed(1)} KB</span></span><a href="/logs/${encodeURIComponent(l.name)}" download>Download</a></div>`).join(''):'<p class="lab">No runs saved yet. Play a replay and the Pi saves it, as it will when logging from the car.</p>';
+ $('zip').hidden=!L.length}catch(e){}}
 function linked(on){$('conn').classList.toggle('live',on);$('connT').textContent=on?'Linked to '+PI.host:'Demo mode';
  $('lightsT').textContent=on?(PI.lights==='terminal'?`Linked to ${PI.host}, but no Blinkt! found`:`Linked to ${PI.host} · Blinkt! lights on`):'Not connected to the Pi: open Martini from the Pi to drive the real lights.'}
 async function findPi(){
  if(!/^https?:$/.test(location.protocol)||/github\.io$|claude\.ai$|claudeusercontent/.test(location.hostname))return;
  try{const r=await fetch('/api/hello',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.app!=='martini')return;
-  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);save();setup();linked(true);
+  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);save();setup();linked(true);PI.via=j.via;
+  $('viaT').textContent=`Connected to ${PI.host} over ${VIA[j.via]||'the network'}.`;document.querySelectorAll('.way').forEach(w=>w.classList.toggle('now',w.dataset.via===j.via));loadLogs();setInterval(loadLogs,15000);
   const es=new EventSource('/api/events');let last=performance.now();
   es.onmessage=e=>{PI.state=JSON.parse(e.data);PI.n++;const now=performance.now();if(now-last>1000){PI.rate=PI.n*1000/(now-last);PI.n=0;last=now}
    if(PI.state.mode==='replay'&&!playing&&PI.state.run&&$('v-live').classList.contains('on')){}};

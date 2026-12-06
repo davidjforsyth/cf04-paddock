@@ -43,6 +43,30 @@ With no car connected it pretends to be warming up in the paddock: idling with t
 
 To update later: `cd ~/martini && git pull && sudo systemctl restart martini`
 
+## Other ways to connect: hotspot and USB cable
+
+Home Wi-Fi only works at home. Run this once to add two more ways in (pick your own hotspot password):
+
+```
+sudo bash ~/martini/pi/setup-connectivity.sh "a-hotspot-password"
+sudo reboot
+```
+
+| How | When | Then open |
+|---|---|---|
+| Home Wi-Fi | At home, Pi and phone on the same Wi-Fi | http://RaspberryPiZero2.local:8080 |
+| Martini hotspot | Anywhere home Wi-Fi isn't around (the paddock). Join the Wi-Fi network **Martini-CF04** | http://10.42.0.1:8080 |
+| USB cable | Phone or laptop plugged into the Pi's **data** port (the inner micro-USB, marked USB) | http://10.55.0.1:8080 |
+
+- The hotspot comes on by itself when the Pi can't find home Wi-Fi at start-up. Back home, reboot it to rejoin home Wi-Fi.
+- Over the USB cable the Pi appears as a wired network connection. This works on the Mac. On an iPhone with USB-C it should appear as a wired network too, but test it first: it's the least certain of the three. For the cable, your micro-USB to USB-C (female) lead goes in the Pi's data port, then a USB-C to USB-C cable to the phone or Mac.
+- Power: if the Pi already has power on its PWR port, the phone or laptop on the data port can end up feeding power into it as well. For a quick test that's fine. In the car, it's tidier to power the Pi from the laptop or phone alone, or use a lead that carries data only.
+- The Setup screen shows which way you're connected, and all three addresses.
+
+## Downloading runs
+
+The Runs screen shows a **Logs on the car** card when Martini is opened from the Pi. Each saved run downloads as a CSV file (distance, time, speed, RPM, gear, throttle), or **Download all** gets a zip. In the prototype the Pi saves each replay it plays, so the downloads can be shown. On the car, the CAN logger writes the same files.
+
 ## Showing Andrew
 
 - **Runs** → press play on any run: the replay and the Blinkt! run together, lights climbing and flashing at each shift.
