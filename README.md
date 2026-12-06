@@ -86,7 +86,7 @@ Prices checked **6 December 2026**, including VAT, mostly from The Pi Hut, Waves
 | | *or* SK Pang PiCAN FD Zero with 1A SMPS: Pi Zero-sized, 6–20V in (sold out when checked) | £58.68 |
 | 5V converter | Pololu D24V22F5 (only with the cheapest CAN board) | £18.20 |
 | Safe shutdown | Read-only SD card set-up: free. *Or* Waveshare UPS HAT (C), a small battery that lets the Pi shut down cleanly when the ignition goes off | £0 / £23.10 |
-| Car plug | 4-way Superseal, male and female housings, terminals and seals | £2–5 |
+| Car plug | 4-way Superseal to mate with the car's socket. SBD's sheet gives the RS parts for this "adaptor half": receptacle housing **314-1211**, male tabs (0.35–0.5mm² wire) **314-1312**, wire seals **314-1176**. A generic 4-way Superseal kit also fits | £2–10 |
 | Shift-light LEDs | APA102 / SK9822 strip, 1m at 60 per metre (cut 8–10 off, plenty of spares) | £14.40 |
 | Light bar | Aluminium channel with diffuser | *est.* £6 |
 | Enclosure | Small sealed (IP65) box, rubber mounts | *est.* £10 |
@@ -117,7 +117,7 @@ Everything in **Option B**, plus:
 
 <p align="center"><img src="docs/wiring.svg" alt="Wiring diagram" width="100%"></p>
 
-- **One plug for power and data.** SBD's wiring sheet for connecting MBE 9A-series ECUs to displays and loggers uses a 4-way Superseal: **1** 12V ignition, **2** ground, **3** CAN low, **4** CAN high. Check every pin with a meter before connecting anything.
+- **One plug for power and data.** SBD's *9A4/9A8/992 CAN Interface Wiring* sheet (November 2013, confirmed by Andrew) uses a 4-way Superseal: **1** 12V ignition, **2** power ground, **3** CAN low (ECU pin 8), **4** CAN high (ECU pin 9). The car side is the *engine harness half* (tab housing); our lead is the *adaptor half* (receptacle housing 314-1211, tabs 314-1312, seals 314-1176 from RS). Check every pin with a meter before connecting anything.
 - **Fuse** the 12V feed (2A) close to the plug.
 - **Listen-only:** the CAN board is set never to transmit, so the Pi can't upset the ECU.
 - **Solder** the joints and **rubber-mount** the box. A single-seater shakes everything.

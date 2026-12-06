@@ -76,9 +76,11 @@ class Lights:
     def _frame_rpigpio(self, px, bright):
         G, D, C = self.gpio, self.DAT, self.CLK
         out = G.output
+        pins = (D, C)
+        HI = ((0, 1), (1, 1))                      # (data, clock high) for a 0 bit and a 1 bit
         def byte(b):
             for i in range(7, -1, -1):
-                out(D, (b >> i) & 1); out(C, 1); out(C, 0)
+                out(pins, HI[(b >> i) & 1]); out(C, 0)
         out(D, 0)
         for _ in range(32):
             out(C, 1); out(C, 0)
@@ -218,7 +220,7 @@ class Engine:
         rpm = int(4200 + 1800 * math.sin((now % 1) * math.pi)) if blip else 1150 + random.randint(0, 80)
         px = shift_pixels(rpm, s1, s2, flash)
         if not any(c != (0, 0, 0) for c in px):
-            lvl = round((0.5 + 0.5 * math.sin(now * 2.2)) * 12) / 12
+            lvl = round((0.5 + 0.5 * math.sin(now * 1.6)) * 6) / 6
             px[0] = (0, int(30 + 90 * lvl), int(6 + 18 * lvl))
         self.lights.show(px, br)
         self.state = {'mode': 'idle', 'rpm': rpm, 'gear': 0, 'mph': 0, 'thr': 35 if blip else 0,
@@ -230,7 +232,7 @@ class Engine:
                 self.tick()
             except Exception as e:                   # never let the lights loop die
                 print('tick error:', e, file=sys.stderr)
-            time.sleep(0.04)
+            time.sleep(0.04 if self.mode != 'idle' else 0.12)
 
 
 # ---------------------------------------------------------------- logs
@@ -348,10 +350,16 @@ def make_handler(engine, settings, hostname):
                 self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
                 try:
+                    last, quiet = None, 0
                     while True:
-                        self.wfile.write(b'data: ' + json.dumps(engine.state).encode() + b'\n\n')
-                        self.wfile.flush()
-                        time.sleep(0.05)
+                        st = engine.state
+                        if st is not last or quiet > 20:     # a keep-alive every few seconds even if unchanged
+                            self.wfile.write(b'data: ' + json.dumps(st).encode() + b'\n\n')
+                            self.wfile.flush()
+                            last, quiet = st, 0
+                        else:
+                            quiet += 1
+                        time.sleep(0.1 if st.get('mode') == 'replay' else 0.25)
                 except (BrokenPipeError, ConnectionResetError):
                     return
             if self.path.startswith('/pi/'):
