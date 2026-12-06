@@ -55,7 +55,7 @@ Andrew's GoPro run gave us the real shape of a run up Wiscombe:
 
 - **Speed:** read off the GoPro's speed overlay ten times a second. He reaches about 94 mph on Wis Straight and 91 mph before Martini, and covers the 915 m in about 37.5 s, matching his timing sheets.
 - **Revs:** a four-cylinder engine's note in Hz is its revs ÷ 30, so the sound gives the revs. He changes up at about **9,500–10,200 rpm**. The shift lights now default to starting at 8,800 and flashing at 10,000 to match.
-- **Gears:** revs against road speed give the gear (the Hayabusa's ratios fit well). He takes the Esses in fourth.
+- **Gears:** read off his own gear display on the nose. He only uses **1st to 4th**: 4th on the two fast straights (about 94 mph), 3rd through the Gate and the Esses, 2nd for Sawbench and Martini. His changes up line up with the drops in the engine note, at about 10,000 rpm.
 - **Split 1:** his split times against the video put Split 1 at about 450 m, so the charts now show it there.
 - **His car already has a gear indicator and a shift light** on the nose (and a row of LEDs on the wheel). If that unit reads the ECU's CAN broadcast, the 9A4 is already sending gear and revs, and the Pi can simply listen on the same wires.
 
