@@ -63,6 +63,16 @@ sudo reboot
 - Power: if the Pi already has power on its PWR port, the phone or laptop on the data port can end up feeding power into it as well. For a quick test that's fine. In the car, it's tidier to power the Pi from the laptop or phone alone, or use a lead that carries data only.
 - The Setup screen shows which way you're connected, and all three addresses.
 
+## Taking it somewhere else (another house's Wi-Fi)
+
+Save the other Wi-Fi on the Pi before you go. It doesn't need to be in range:
+
+```
+sudo bash ~/martini/pi/add-wifi.sh "Their network name" "their password"
+```
+
+When you plug the Pi in there, it joins that network by itself, and Martini is at http://RaspberryPiZero2.local:8080 on any phone on the same Wi-Fi. If the .local address doesn't work on their router, use the hotspot or the cable below instead. If it can't find any saved network, the Martini hotspot comes on, so the demo still works.
+
 ## Downloading runs
 
 The Runs screen shows a **Logs on the car** card when Martini is opened from the Pi. Each saved run downloads as a CSV file (distance, time, speed, RPM, gear, throttle), or **Download all** gets a zip. In the prototype the Pi saves each replay it plays, so the downloads can be shown. On the car, the CAN logger writes the same files.
