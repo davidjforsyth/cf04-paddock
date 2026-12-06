@@ -43,7 +43,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | **Dash** | A 5-inch, 800 × 480 race dash for above the steering wheel (the same size as AiM's MXS), playing any run: 10 shift lights, revs bar, huge gear, speed, run time, live gap to his best, Split 1, water and battery, and a strip showing where he is on the hill and what's next. Full screen on a laptop. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
 | **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
-| **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay and the video**: while a video plays it sets the pace, and the page nudges the Pi twice a second (allowing for the Wi-Fi delay), so the lights change as he changes gear on screen. |
+| **Shift lights** | Green, amber, red, then all flashing **blue** at the shift point. In Setup: fill **left to right** or from **both ends to the middle** (easier to catch out of the corner of your eye: when the lights meet, change up), and one shift point for every gear or **one for each of 1st to 4th**. The Dash and the Pi's lights follow the same settings. On the Pi they run **in time with the replay and the video**: while a video plays it sets the pace, and the page nudges the Pi twice a second (allowing for the Wi-Fi delay), so the lights change as he changes gear on screen. |
 | **Live** | Warm-up in the paddock: water temperature with a "Ready to run" signal, RPM, gear, battery, air temperature. |
 | **Downloads** | Every run is saved on the Pi as a CSV file. Download one, or all of them as a zip, over Wi-Fi, the hotspot or a USB cable. |
 
@@ -213,6 +213,7 @@ The **Dash** tab is the design, playing his real run: open it, pick a run, press
 - With the Pi, the dash would be drawn by a small Python program (not a web browser: the Zero 2 hasn't the memory). 10 RGB LEDs in a strip across the top do the shift lights, like the AiM.
 - It needs a housing with a little sun hood, anti-glare film and foam mounts. A 3D-printed case would do.
 - His existing shift light and gear display can stay as they are, or be replaced by this.
+- **Andrew's choice:** a separate LED strip up in his line of sight (on the scuttle, about where the gear digit sits), rather than the lights on his current unit down by the wheel. 10 bright APA102 LEDs at 144 per metre (about 7 cm), in a slim channel with a diffuser, on GPIO 5/6 (`--pins 5,6`) with a 74AHCT125 to lift the signal to 5V over the 1–1.5 m of cable.
 
 ### Ideas for later: a small screen
 

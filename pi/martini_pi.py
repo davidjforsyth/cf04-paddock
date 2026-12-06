@@ -9,7 +9,7 @@ Serves the Martini web app at http://<pi>.local:8080 and talks to it over a smal
   POST /api/replay     play a run sent by the app (time, rpm, gear, mph, throttle arrays)
   POST /api/sync       keep a playing replay in step with the app's video  {"t": seconds, "rate": 1}
   POST /api/stop       stop a replay and go back to idling
-  POST /api/settings   shift-light points and brightness  {"s1":8800,"s2":10000,"bright":0.15}
+  POST /api/settings   shift-light points and brightness  {"s1":8800,"s2":10000,"bright":0.15,"pattern":"fill|centre","per_gear":false,"gears":[1st,2nd,3rd,4th]}
   POST /api/test       sweep the lights so you can see they work
   GET  /api/logs       runs saved on the Pi;  GET /logs/<file>.csv  one run;  GET /logs.zip  all of them
 
@@ -29,10 +29,11 @@ APP_DIR = os.path.dirname(HERE)                  # repo root, where index.html l
 SETTINGS_FILE = os.path.join(HERE, 'settings.json')
 LOG_DIR = os.path.join(HERE, 'logs')
 USB_NET, HOTSPOT_NET = '10.55.0.', '10.42.0.'      # set up by setup-connectivity.sh
-DEFAULTS = {'s1': 8800, 's2': 10000, 'bright': 0.15}  # from Andrew's onboard: he changes up at about 9,500-10,200
+DEFAULTS = {'s1': 8800, 's2': 10000, 'bright': 0.15, 'pattern': 'fill', 'per_gear': False, 'gears': [10000, 10000, 10000, 10000]}  # from Andrew's onboard: he changes up at about 9,500-10,200
 
 # ---------------------------------------------------------------- lights
 GREEN, AMBER, RED = (0, 200, 40), (255, 150, 0), (255, 0, 0)
+FLASH = (0, 90, 255)                                   # 'change now': a colour nothing else uses
 COLOURS = [GREEN, GREEN, GREEN, AMBER, AMBER, AMBER, RED, RED]   # 8 pixels, left to right
 
 
@@ -128,14 +129,28 @@ class Lights:
             except Exception: pass
 
 
-def shift_pixels(rpm, s1, s2, flash_on):
-    """The shift-light pattern for a given rpm: fills green, amber, red; all flash red at the shift point."""
-    if rpm >= s2:
-        return [RED if flash_on else (0, 0, 0)] * 8
-    if rpm < s1:
-        return [(0, 0, 0)] * 8
-    n = min(8, int((rpm - s1) / ((s2 - s1) / 8)) + 1)
-    return [COLOURS[i] if i < n else (0, 0, 0) for i in range(8)]
+def shift_pixels(rpm, s, gear, flash_on, n=8):
+    """The shift-light pattern (same rules as lightsFor() in the app). Fills green, amber, red, left to right or from
+    both ends to the middle; all flash blue at the shift point, which can be set for each gear."""
+    shift = s['s2']
+    if s.get('per_gear') and 1 <= gear <= 4:
+        shift = s['gears'][gear - 1]
+    start = shift - (s['s2'] - s['s1'])
+    if rpm >= shift:
+        return [FLASH if flash_on else (0, 0, 0)] * n
+    px = [(0, 0, 0)] * n
+    if rpm < start:
+        return px
+    frac = (rpm - start) / (shift - start)
+    col = lambda p: GREEN if p <= 0.4 else AMBER if p <= 0.75 else RED
+    if s.get('pattern') == 'centre':
+        half = (n + 1) // 2
+        for j in range(min(half, int(frac * half) + 1)):
+            px[j] = px[n - 1 - j] = col((j + 1) / half)
+    else:
+        for j in range(min(n, int(frac * n) + 1)):
+            px[j] = col((j + 1) / n)
+    return px
 
 
 # ---------------------------------------------------------------- engine (the bit that will become CAN)
@@ -200,7 +215,7 @@ class Engine:
             if now > self.test_until:
                 self.stop(); mode = 'idle'
             else:
-                px = [COLOURS[i] if i <= k % 10 else (0, 0, 0) for i in range(8)] if k < 20 else [RED if flash else (0, 0, 0)] * 8
+                px = [COLOURS[i] if i <= k % 10 else (0, 0, 0) for i in range(8)] if k < 20 else [FLASH if flash else (0, 0, 0)] * 8
                 self.lights.show(px, br)
                 self.state = {'mode': 'test'}
                 return
@@ -221,7 +236,7 @@ class Engine:
                 rpm = 4200
             else:
                 rpm = int(run['rpm'][i])
-                self.lights.show(shift_pixels(rpm, s1, s2, flash), br)
+                self.lights.show(shift_pixels(rpm, self.s, int(run['gear'][i]), flash), br)
             self.state = {'mode': 'replay', 'run': run['name'], 'el': round(min(el, run['t'][-1]), 3), 'x': round(x, 3),
                           'rpm': rpm, 'gear': int(run['gear'][i]), 'mph': round(run['mph'][i], 1), 'thr': int(run['thr'][i]),
                           'water': round(self.water, 1), 'batt': 13.6}
@@ -229,7 +244,7 @@ class Engine:
         # idle: ticking over with the odd blip, one dim pixel breathing so you can see it's alive
         blip = (now - self.t0) % 9 > 8.0
         rpm = int(4200 + 1800 * math.sin((now % 1) * math.pi)) if blip else 1150 + random.randint(0, 80)
-        px = shift_pixels(rpm, s1, s2, flash)
+        px = shift_pixels(rpm, self.s, 0, flash)
         if not any(c != (0, 0, 0) for c in px):
             lvl = round((0.5 + 0.5 * math.sin(now * 1.6)) * 6) / 6
             px[0] = (0, int(30 + 90 * lvl), int(6 + 18 * lvl))
@@ -452,7 +467,7 @@ def make_handler(engine, settings, hostname):
             if self.path == '/api/test':
                 engine.test(); return self._json({'ok': True})
             if self.path == '/api/settings':
-                for k in DEFAULTS:
+                for k in ('s1', 's2', 'bright'):
                     if k in data:
                         try:
                             v = float(data[k])
@@ -461,6 +476,16 @@ def make_handler(engine, settings, hostname):
                         settings[k] = max(0.02, min(1.0, v)) if k == 'bright' else int(max(3000, min(14000, v)))
                 if settings['s2'] <= settings['s1'] + 200:
                     settings['s2'] = settings['s1'] + 200
+                if data.get('pattern') in ('fill', 'centre'):
+                    settings['pattern'] = data['pattern']
+                if 'per_gear' in data:
+                    settings['per_gear'] = bool(data['per_gear'])
+                g = data.get('gears')
+                if isinstance(g, list) and len(g) == 4:
+                    try:
+                        settings['gears'] = [int(max(3000, min(14000, float(x)))) for x in g]
+                    except (TypeError, ValueError):
+                        pass
                 save_settings(settings)
                 return self._json({'ok': True, **settings})
             return self._json({'ok': False, 'error': 'not found'}, 404)
