@@ -38,7 +38,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | | |
 |---|---|
 | **Replays** | Play any run in real time (or ½× / 2×). Speed, gear, RPM, throttle and the gap to the ghost update as it goes, and a tip for that part of the hill appears underneath. |
-| **Onboard video** | Andrew's GoPro clip sits above the map and stays in step with whichever run is playing, matched by distance up the hill. Scrub and it follows. Sound is off until you tap it. |
+| **Onboard video** | A run with a video shows it above the map, in step with the replay: scrub and it follows. Sound is off until you tap it. A run without one just shows the map with his position on the hill. His GoPro clip comes with the **Onboard video** run. |
 | **His own video** | After a run, Andrew taps **Add his video for this run** and picks the GoPro clip. Martini listens to the engine, matches the revs to the run and lines the video up by itself. It stays on that phone or laptop and is never uploaded. |
 | **Dash** | A 5-inch, 800 × 480 race dash for above the steering wheel (the same size as AiM's MXS), playing any run: 10 shift lights, revs bar, huge gear, speed, run time, live gap to his best, Split 1, water and battery, and a strip showing where he is on the hill and what's next. Full screen on a laptop. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |

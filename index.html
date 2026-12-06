@@ -156,7 +156,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .vadd{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--indigo);color:var(--indigo);font-weight:600;font-size:14px;cursor:pointer}
 .vadd input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .vadd.busy{opacity:.6;pointer-events:none}
-.vnudge{display:inline-flex;gap:6px}.vnudge button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:600;cursor:pointer}
+.vnudge{display:inline-flex;gap:6px}.vnudge[hidden]{display:none}.vnudge button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:600;cursor:pointer}
 .vstat{flex-basis:100%;margin:0;min-height:0}.vstat:empty{display:none}
 @media (min-width:900px){
  main{max-width:1180px}
@@ -187,7 +187,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  <div class="rgrid">
  <div class="card replay" id="replay">
   <div class="rp-top"><h2>Replay</h2><span class="seg" id="rspeed"><button data-s="0.5">½×</button><button data-s="1">1×</button><button data-s="2">2×</button></span></div>
-  <div class="vid" id="vidBox" hidden><video id="vid" src="media/wiscombe-onboard.mp4" poster="media/wiscombe-onboard.jpg" playsinline muted preload="metadata"></video><span class="vcap" id="vcap">Andrew's onboard · follows the replay</span><button class="vsnd" id="vsnd" type="button">Sound off</button></div>
+  <div class="vid" id="vidBox" hidden><video id="vid" src="media/wiscombe-onboard.mp4" poster="media/wiscombe-onboard.jpg" playsinline muted preload="metadata"></video><span class="vcap" id="vcap">Andrew's onboard</span><button class="vsnd" id="vsnd" type="button">Sound off</button></div>
   <div class="rp-body">
    <svg viewBox="-130 -110 1010 1660" class="map" id="map" role="img" aria-label="Wiscombe Park course map with this run and the ghost run"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-base"/><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-trail" id="mTrail" pathLength="1"/><g class="m-lab"><text x="-120" y="1320" text-anchor="start">Start</text><text x="214" y="1500" text-anchor="start">Wis</text><text x="236" y="1180" text-anchor="start">Esses</text><text x="186" y="770" text-anchor="end">Gate</text><text x="262" y="520" text-anchor="start">Esses</text><text x="70" y="-34" text-anchor="start">Sawbench</text><text x="662" y="624" text-anchor="middle">Martini</text><text x="660" y="340" text-anchor="middle">Finish</text></g><circle r="40" class="m-ghost" id="mGhost"/><circle r="46" class="m-dot" id="mDot"/></svg>
    <div class="rp-nums">
@@ -416,10 +416,12 @@ function vsync(){if(!vidOK)return;const tgt=vT(pos);
  if(playing){const pr=vRate();if(Math.abs(V.playbackRate-pr)>.03)V.playbackRate=pr;if(Math.abs(V.currentTime-tgt)>.3)V.currentTime=Math.max(0,tgt);if(V.paused)V.play().catch(()=>{})}
  else{if(!V.paused)V.pause();if(Math.abs(V.currentTime-tgt)>.04)V.currentTime=Math.max(0,tgt)}}
 function vUI(msg){const o=cur;$('vaddT').textContent=o?'Use a different video':'Add his video for this run';$('vnudge').hidden=!o;
- $('vcap').textContent=o?'His video for this run':"Andrew's onboard · follows the replay";
+ $('vcap').textContent=o?'His video for this run':"Andrew's onboard";
  $('vstat').textContent=msg!==undefined?msg:o?`Matched by engine sound: he crosses the line ${o.off.toFixed(1)}s into the video${o.score<.6?'. Not a confident match, so nudge it if it looks out':''}.`:''}
-function pickVideo(){cur=OWN[RUNS[sel].name]||null;const want=cur?cur.url:BUILTIN;
- if(V.getAttribute('src')!==want){vidOK=false;if(cur)V.removeAttribute('poster');else V.setAttribute('poster',POSTER);V.src=want;V.load()}
+function pickVideo(){const r=RUNS[sel];cur=OWN[r.name]||null;const want=cur?cur.url:(r.video?BUILTIN:''); // no video for a run means the map alone
+ if((V.getAttribute('src')||'')!==want){vidOK=false;V.pause();
+  if(!want){V.removeAttribute('src');V.load();$('vidBox').hidden=true;$('replay').classList.remove('hasvid')}
+  else{if(cur)V.removeAttribute('poster');else V.setAttribute('poster',POSTER);V.src=want;V.load()}}
  vUI()}
 // ---- matching his video to the run by engine sound. A four-cylinder's firing note in Hz is rpm/30.
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
