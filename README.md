@@ -230,7 +230,8 @@ Andrew's car already has a shift light and a gear display, so those stay as futu
 ## Next steps
 
 - [x] Check the car's CAN socket pinout (SBD's wiring sheet)
-- [ ] Find out what his gear indicator / shift light unit is, and whether it reads the CAN bus
+- [ ] His gear indicator and rev lights are **Geartronics**, run from a sensor on the gearbox. Find out which unit (a photo of its label), and whether the gear also goes into the 9A4 (then it's on the CAN bus for free)
+- [ ] If not: read the gear sensor's 0–5V signal alongside the Geartronics unit with a small ADC board (listen-only, never loading the wire), learning each gear's voltage like their display does
 - [ ] See what the 9A4 is already broadcasting (Easimap)
 - [ ] Decode the stream: RPM, gear, water temperature, throttle, battery
 - [ ] Swap the pretend engine in `martini_pi.py` for the real CAN feed, and log real runs
