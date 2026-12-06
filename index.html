@@ -2,139 +2,158 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CF04 paddock app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CF04 paddock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a pit-wall telemetry tool, terse and exact
-   IDEA: the timing slip and data-logger trace a hillclimber pores over between runs
-   PICTURE: the run trace itself, speed against distance up the hill, this run over the best
-   COLOUR and TYPE: tarmac grey ground, white ink, signal red for "this run", lime for "best"; Barlow Condensed figures
-   LAYOUT: one phone column, tabs at top, tools open mid-use */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#0f1215);--card:light-dark(#fff,#181c21);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5b636c,#8d96a0);--line:light-dark(#d9dde2,#2a3038);--red:light-dark(#d4231d,#ff4a3d);--best:light-dark(#3f8f12,#a6e04a);--warn:light-dark(#b86e00,#ffb020);--chip:light-dark(#e4e7eb,#232931)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: a Housekeeper sibling for the paddock: calm, exact, friendly
+   IDEA: the data-logger trace a hillclimber studies between runs, dressed in the Housekeeper family look
+   PICTURE: the run trace, speed against distance up the hill, this run over the best
+   COLOUR and TYPE: Housekeeper tokens (indigo accent, teal, coral, sage), Nunito Sans with light big figures
+   LAYOUT: one phone column, tab bar along the bottom on phones, in the header on wide screens */
+:root{--bg:#F5F6F8;--card:#fff;--ink:#1F2430;--muted:#656B76;--line:#E6E8EC;--track:#EEF0F3;--teal:#20809E;--coral:#F4735F;--yellow:#FCC55B;--indigo:#3D4BB0;--good:#2E7D57;--warn:#B86E00;--bad:#B4112B;--run:var(--indigo);--best:var(--coral)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111318;--card:#1A1D24;--ink:#E9ECF1;--muted:#9AA1AD;--line:#2A2E37;--track:#262A33;--teal:#2C9BBD;--indigo:#7D88E0;--good:#5BBF8A;--warn:#E3A13B;--bad:#E0566B}}
+:root[data-theme=dark]{--bg:#111318;--card:#1A1D24;--ink:#E9ECF1;--muted:#9AA1AD;--line:#2A2E37;--track:#262A33;--teal:#2C9BBD;--indigo:#7D88E0;--good:#5BBF8A;--warn:#E3A13B;--bad:#E0566B}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.lab{font-size:13px;color:var(--mute)}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
 button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 10px}
-header h1{font:600 26px/1.05 "Barlow Condensed",sans-serif;margin:0}
-header p{margin:2px 0 0;font-size:13px;color:var(--mute)}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border-radius:99px;background:var(--chip);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--best)}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--chip);padding:4px;border-radius:12px;margin-bottom:14px;position:sticky;top:6px;z-index:5}
-nav a{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:500}
-nav a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}
-.demo{font-size:13px;color:var(--mute);margin:0 0 12px}
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:calc(12px + env(safe-area-inset-top)) max(16px,calc((100vw - 720px)/2 + 16px)) 12px;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+.who{flex-basis:100%;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:600}
+.who svg{width:44px;height:18px;flex:none}
+header h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.motif{width:auto;height:20px;margin-left:-4px;flex:none}
+@media (prefers-reduced-motion:no-preference){.motif{opacity:0;animation:lit 1.2s ease-out .3s forwards}@keyframes lit{0%{opacity:0;filter:brightness(1.6)}45%{opacity:1;filter:brightness(1.3) drop-shadow(0 0 6px rgba(255,214,140,.95))}100%{opacity:1;filter:none}}}
+.conn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--track);color:var(--muted);white-space:nowrap}
+.conn i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;display:block;text-align:center;padding:9px 0 10px;color:var(--muted);font-size:11px;font-weight:600;text-decoration:none;min-height:56px}
+nav a[aria-current=page]{color:var(--indigo)}
+nav svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:900px){body{padding-bottom:40px}nav{position:static;display:inline-flex;gap:2px;padding:3px;border:0;border-radius:999px;background:var(--track);margin-left:12px;-webkit-backdrop-filter:none;backdrop-filter:none}nav a{flex:none;padding:6px 16px;min-height:32px;font-size:13px;border-radius:999px}nav svg{display:none}nav a[aria-current=page]{background:var(--card);color:var(--ink);font-weight:700}}
+main{max-width:720px;margin:0 auto;padding:4px 16px 0}
+.demo{font-size:13px;color:var(--muted);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 14px}
+.card h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.muted{color:var(--muted)}.lab{font-size:13px;color:var(--muted)}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:no-preference){.view.on>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.view.on>*:nth-child(2){animation-delay:.06s}.view.on>*:nth-child(3){animation-delay:.12s}.view.on>*:nth-child(4){animation-delay:.18s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
 </style>
-<div class="wrap">
 <header>
- <div><h1>OMS CF04 · paddock</h1><p>Andrew Forsyth · Hayabusa 1400 · MBE 9A4</p></div>
- <span class="pill"><span class="dot" id="cdot"></span><span id="ctext">Pi linked</span></span>
+ <div class="who"><svg viewBox="0 0 120 48" aria-hidden="true" id="carmark"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34h12M40 34h40M102 34h12M8 34l6-8 26-4 14-8h10l6 6 34 2 10 6v6"/><circle cx="29" cy="34" r="9"/><circle cx="91" cy="34" r="9"/><path d="M58 14v-6h10"/></g></svg><span>Andrew Forsyth · OMS CF04 · Hayabusa 1400</span></div>
+ <h1>Paddock</h1>
+ <svg class="motif" viewBox="-4 -4 108 94" aria-hidden="true"><g stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"><path d="M50 1 C63 17 68 33 68 46 C68 59 59 68 50 68 C41 68 32 59 32 46 C32 33 37 17 50 1 Z" fill="#E53935"/><path d="M42 70 C44 75 47 80 50 85 C53 80 56 75 58 70 C55 72 45 72 42 70 Z" fill="#E53935"/><path d="M50 58 C38 42 20 30 2 33 C12 44 20 62 35 71 C42 75 50 73 50 73 Z" fill="#29A3D9"/><path d="M50 58 C62 42 80 30 98 33 C88 44 80 62 65 71 C58 75 50 73 50 73 Z" fill="#29A3D9"/></g></svg>
+ <span class="conn"><i></i>Car linked</span>
 </header>
-<nav aria-label="Views"><a href="#live" data-v="live">Live</a><a href="#runs" data-v="runs">Runs</a><a href="#setup" data-v="setup">Setup</a></nav>
+<main>
 <p class="demo">Prototype running on made-up demo data, not real runs or readings.</p>
 
 <style>
-.view{display:none}.view.on{display:block}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center}
-.gauge{position:relative;aspect-ratio:1/1;max-width:220px;width:100%;margin:auto}
-.gauge svg{width:100%;height:100%}
-.gauge .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.gauge .big{font-size:clamp(40px,12vw,58px);font-weight:600;line-height:1}
-.status{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.tile{background:var(--chip);border-radius:10px;padding:10px 12px}
-.tile .v{font-size:28px;font-weight:600;line-height:1.1}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.ring{position:relative;aspect-ratio:1/1;max-width:200px;width:100%;margin:auto}
+.ring svg{width:100%;height:100%;transform:rotate(135deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .arc{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .6s}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-weight:300;font-size:clamp(40px,12vw,52px);letter-spacing:-.02em;line-height:1}
+.status{font-size:22px;font-weight:700;margin:2px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-weight:300;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.stat b small{font-size:14px;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
+.bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--indigo);transition:width .3s}
 </style>
 <section class="view" id="v-live" aria-label="Live">
  <div class="card">
   <div class="hero">
-   <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--line)" stroke-width="14" stroke-dasharray="396 528" transform="rotate(135 100 100)" stroke-linecap="round"/><circle id="garc" cx="100" cy="100" r="84" fill="none" stroke="var(--warn)" stroke-width="14" stroke-dasharray="0 528" transform="rotate(135 100 100)" stroke-linecap="round"/></svg>
-    <div class="c"><span class="lab">Water</span><span class="big num" id="lw">--</span><span class="lab">°C</span></div></div>
+   <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" stroke="var(--track)" stroke-dasharray="396 528"/><circle id="garc" class="arc" cx="100" cy="100" r="84" stroke="var(--warn)" stroke-dasharray="0 528"/></svg>
+    <div class="c"><span class="lab">Water</span><b class="num" id="lw">--</b><span class="lab">°C</span></div></div>
    <div><span class="lab">Engine</span><div class="status" id="lstat">Warming up</div><div class="lab" id="lnote">Ready to run at 70°C</div>
-    <div class="lab" style="margin-top:10px">Session</div><div class="num" style="font-size:22px">Wiscombe Park · Sat</div></div>
+    <div style="margin-top:14px"><span class="pill" style="background:var(--teal)">Wiscombe Park</span> <span class="pill" style="background:var(--muted)">Saturday</span></div></div>
   </div>
-  <div class="tiles">
-   <div class="tile"><div class="lab">RPM</div><div class="v num" id="lr">--</div><div class="bar"><i id="lrb"></i></div></div>
-   <div class="tile"><div class="lab">Gear</div><div class="v num" id="lg">N</div></div>
-   <div class="tile"><div class="lab">Battery</div><div class="v num"><span id="lb">--</span> V</div></div>
-   <div class="tile"><div class="lab">Air temp</div><div class="v num"><span id="la">--</span>°C</div></div>
-   <div class="tile"><div class="lab">Throttle</div><div class="v num"><span id="lt">0</span>%</div><div class="bar"><i id="ltb"></i></div></div>
-   <div class="tile"><div class="lab">CAN messages</div><div class="v num"><span id="lc">--</span>/s</div></div>
+ </div>
+ <div class="card"><h2>Right now</h2>
+  <div class="stats">
+   <div class="stat"><span class="lab">RPM</span><b class="num" id="lr">--</b><div class="bar"><i id="lrb"></i></div></div>
+   <div class="stat"><span class="lab">Gear</span><b class="num" id="lg">N</b></div>
+   <div class="stat"><span class="lab">Battery</span><b class="num"><span id="lb">--</span><small>V</small></b></div>
+   <div class="stat"><span class="lab">Air temp</span><b class="num"><span id="la">--</span><small>°C</small></b></div>
+   <div class="stat"><span class="lab">Throttle</span><b class="num"><span id="lt">0</span><small>%</small></b><div class="bar"><i id="ltb"></i></div></div>
+   <div class="stat"><span class="lab">CAN messages</span><b class="num"><span id="lc">--</span><small>/s</small></b></div>
   </div>
  </div>
 </section>
 
 <style>
-.runs{display:flex;flex-direction:column;gap:6px}
-.run{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:56px;cursor:pointer}
-.run[aria-pressed=true]{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
-.run .t{font-size:24px;font-weight:600}
-.tag{font-size:12px;padding:2px 7px;border-radius:6px;background:var(--chip);color:var(--best);font-weight:500}
-.head2{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
-.head2 h2{font:600 24px/1.05 "Barlow Condensed",sans-serif;margin:0}
-.fig{position:relative;height:190px;margin-top:6px}.fig.sm{height:110px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}.legend b{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
-.read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
-.read div{background:var(--chip);border-radius:8px;padding:6px 2px}.read .v{font-size:20px;font-weight:600;line-height:1.1}
-input[type=range]{width:100%;height:44px;accent-color:var(--red)}
-select{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
-.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--chip);padding:0 14px;font-weight:500;cursor:pointer}
+.runs{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:60px;cursor:pointer;transition:border-color .2s}
+.run[aria-pressed=true]{border-color:var(--indigo);box-shadow:inset 3px 0 0 var(--indigo)}
+.run .t{font-size:24px;font-weight:300;letter-spacing:-.02em}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--teal);color:#fff;margin-left:4px}
+.head2{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.head2 h2{font-size:24px;font-weight:700;margin:0;letter-spacing:-.01em}
+.fig{position:relative;height:190px;margin:4px 0 14px}.fig.sm{height:110px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:6px}.legend b{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center}
+.read div{background:var(--bg);border-radius:10px;padding:8px 2px}.read b{display:block;font-size:20px;font-weight:300;line-height:1.1}
+input[type=range]{width:100%;height:44px;accent-color:var(--indigo)}
+select{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.btn{min-height:44px;border-radius:999px;border:0;background:var(--indigo);color:#fff;padding:0 18px;font-weight:600;cursor:pointer}
 </style>
 <section class="view" id="v-runs" aria-label="Runs">
  <div class="runs" id="rlist"></div>
  <div class="head2"><div><span class="lab" id="rsub">Selected run</span><h2 id="rtitle">Run</h2></div>
   <label class="lab">Compare with <select id="cmp"></select></label></div>
  <div class="card">
-  <div class="legend"><span><b style="background:var(--red)"></b>This run</span><span><b style="background:var(--best)"></b><span id="cmpname">Best</span></span><span>Distance up the hill</span></div>
-  <div class="lab" style="margin-top:8px">Speed</div><div class="fig"><svg id="cs" role="img" aria-label="Speed against distance"></svg></div>
+  <div class="legend"><span><b style="background:var(--run)"></b>This run</span><span><b style="background:var(--best)"></b><span id="cmpname">Best</span></span></div>
+  <div class="lab">Speed up the hill</div><div class="fig"><svg id="cs" role="img" aria-label="Speed against distance"></svg></div>
   <div class="lab">Time gained or lost (above the line is slower)</div><div class="fig sm"><svg id="cd" role="img" aria-label="Time delta against distance"></svg></div>
   <div class="lab">RPM and gear</div><div class="fig"><svg id="cr" role="img" aria-label="RPM against distance"></svg></div>
   <div class="lab">Throttle</div><div class="fig sm"><svg id="ct" role="img" aria-label="Throttle against distance"></svg></div>
   <label class="lab" for="scrub">Scrub through the run: <span class="num" id="sd">0 m</span></label>
   <input type="range" id="scrub" min="0" max="180" step="1" value="81">
-  <div class="read"><div><div class="lab">Speed</div><div class="v num" id="ss">-</div></div><div><div class="lab">RPM</div><div class="v num" id="sr">-</div></div><div><div class="lab">Gear</div><div class="v num" id="sg">-</div></div><div><div class="lab">Throttle</div><div class="v num" id="st">-</div></div><div><div class="lab">Delta</div><div class="v num" id="sx">-</div></div></div>
+  <div class="read"><div><span class="lab">Speed</span><b class="num" id="ss">-</b></div><div><span class="lab">RPM</span><b class="num" id="sr">-</b></div><div><span class="lab">Gear</span><b class="num" id="sg">-</b></div><div><span class="lab">Throttle</span><b class="num" id="st">-</b></div><div><span class="lab">Delta</span><b class="num" id="sx">-</b></div></div>
  </div>
- <div class="tiles" id="rstats"></div>
- <p style="margin-top:12px"><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
+ <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div></div>
+ <p><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
 </section>
 
 <style>
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}.row input{grid-column:1/-1}
-.leds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:12px 0 4px}.leds i{height:14px;border-radius:7px;background:var(--line)}
-.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px}.seg button{min-height:38px;border:0;background:none;padding:0 14px;border-radius:8px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);font-weight:500}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row input{grid-column:1/-1}.row output{font-weight:600}
+.leds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:4px 0 8px}.leds i{height:14px;border-radius:7px;background:var(--track);transition:background .08s}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 14px;min-height:34px;border-radius:999px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
 </style>
 <section class="view" id="v-setup" aria-label="Setup">
- <div class="card">
-  <h2 style="font:600 22px/1.1 'Barlow Condensed',sans-serif;margin:0">Shift lights</h2>
+ <div class="card"><h2>Shift lights</h2>
   <div class="leds" id="leds"></div>
-  <div class="row"><label for="pv">Preview at</label><span class="num" id="pvo"></span><input type="range" id="pv" min="6000" max="11500" step="100" value="10200"></div>
-  <div class="row"><label for="s1">First light at</label><span class="num" id="s1o"></span><input type="range" id="s1" min="6000" max="10500" step="100"></div>
-  <div class="row"><label for="s2">Shift (all red, flashing) at</label><span class="num" id="s2o"></span><input type="range" id="s2" min="8000" max="11500" step="100"></div>
+  <div class="row"><label for="pv">Preview at</label><output class="num" id="pvo"></output><input type="range" id="pv" min="6000" max="11500" step="100" value="10200"></div>
+  <div class="row"><label for="s1">First light at</label><output class="num" id="s1o"></output><input type="range" id="s1" min="6000" max="10500" step="100"></div>
+  <div class="row"><label for="s2">Shift (all flashing) at</label><output class="num" id="s2o"></output><input type="range" id="s2" min="8000" max="11500" step="100"></div>
  </div>
- <div class="card" style="margin-top:12px">
-  <h2 style="font:600 22px/1.1 'Barlow Condensed',sans-serif;margin:0">Warnings</h2>
-  <div class="row"><label for="w1">Water temp too high</label><span class="num" id="w1o"></span><input type="range" id="w1" min="90" max="115" step="1"></div>
-  <div class="row"><label for="w2">Ready to run above</label><span class="num" id="w2o"></span><input type="range" id="w2" min="50" max="85" step="1"></div>
-  <div class="row"><label for="w3">Battery low below</label><span class="num" id="w3o"></span><input type="range" id="w3" min="11" max="13" step="0.1"></div>
+ <div class="card"><h2>Warnings</h2>
+  <div class="row"><label for="w1">Water temp too high</label><output class="num" id="w1o"></output><input type="range" id="w1" min="90" max="115" step="1"></div>
+  <div class="row"><label for="w2">Ready to run above</label><output class="num" id="w2o"></output><input type="range" id="w2" min="50" max="85" step="1"></div>
+  <div class="row"><label for="w3">Battery low below</label><output class="num" id="w3o"></output><input type="range" id="w3" min="11" max="13" step="0.1"></div>
   <div class="row"><span>Speed units</span><span class="seg" id="units"><button data-u="mph">mph</button><button data-u="kmh">km/h</button></span></div>
  </div>
- <p class="lab">Settings save on the Pi and are sent to the in-car lights when he connects.</p>
+ <p class="lab">Settings save on the Pi and go to the in-car lights when he connects.</p>
 </section>
-</div>
+</main>
+ <nav aria-label="Views">
+  <a href="#live" data-v="live"><svg viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.2"/></svg>Live</a>
+  <a href="#runs" data-v="runs"><svg viewBox="0 0 24 24"><path d="M3 19l5-7 4 3 4-8 5 6"/><path d="M3 21h18"/></svg>Runs</a>
+  <a href="#setup" data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Setup</a>
+ </nav>
 
 <script>
 {
@@ -165,7 +184,7 @@ const RUNS=[
  {name:'Timed run 1',day:'Sunday',f:{acc:1,cs:[1.02,1.01,1.02,1.01]}}
 ].map(r=>Object.assign(r,sim(r.f)));
 const bestI=RUNS.reduce((b,r,i)=>r.time<RUNS[b].time?i:b,0);
-let sel=RUNS.length-1,cmpI=bestI;
+let sel=3,cmpI=bestI;
 const spd=m=>S.units==='mph'?m:m*1.609,uu=()=>S.units==='mph'?'mph':'km/h';
 const fmt=t=>t.toFixed(2);
 
@@ -176,45 +195,44 @@ function views(){const v=(location.hash||'#live').slice(1);const ok=['live','run
 addEventListener('hashchange',views);
 
 function list(){
- $('rlist').innerHTML=RUNS.map((r,i)=>`<button class="run" data-i="${i}" aria-pressed="${i===sel}"><span><span class="lab">${r.day}</span><br>${r.name} ${i===bestI?'<span class="tag">Best</span>':''}</span><span class="lab num">${Math.round(spd(Math.max(...r.mph)))} ${uu()} peak</span><span class="t num">${fmt(r.time)}s</span></button>`).join('');
+ $('rlist').innerHTML=RUNS.map((r,i)=>`<button class="run" data-i="${i}" aria-pressed="${i===sel}"><span><span class="lab">${r.day}</span><br><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}</span><span class="lab num">${Math.round(spd(Math.max(...r.mph)))} ${uu()}</span><span class="t num">${fmt(r.time)}s</span></button>`).join('');
  $('cmp').innerHTML=RUNS.map((r,i)=>`<option value="${i}" ${i===cmpI?'selected':''}>${r.day.slice(0,3)} · ${r.name}${i===bestI?' (best)':''}</option>`).join('');
 }
-$('rlist').addEventListener('click',e=>{const b=e.target.closest('.run');if(!b)return;sel=+b.dataset.i;if(sel===cmpI&&sel===bestI)cmpI=RUNS.findIndex((r,i)=>i!==sel);list();detail()});
+$('rlist').addEventListener('click',e=>{const b=e.target.closest('.run');if(!b)return;sel=+b.dataset.i;list();detail()});
 $('cmp').addEventListener('change',e=>{cmpI=+e.target.value;detail()});
 
-function delta(a,b){return a.t.map((x,i)=>x-b.t[i])}
 function chart(svg,series,o){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const pl=34,pr=6,pt=6,pb=18,w=W-pl-pr,h=H-pt-pb;
  const X=i=>pl+i/(N-1)*w,Y=v=>pt+h-(v-o.min)/(o.max-o.min)*h;
- let s='';(o.ticks||[]).forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${o.tf?o.tf(v):v}</text>`});
- if(o.bands)o.bands.forEach(b=>{s+=`<rect x="${X(b.a)}" y="${pt}" width="${Math.max(0,X(b.b)-X(b.a))}" height="${h}" fill="var(--chip)" opacity="${b.g%2?0.9:0}"/>`;if(X(b.b)-X(b.a)>16)s+=`<text x="${(X(b.a)+X(b.b))/2}" y="${pt+12}" text-anchor="middle" font-size="11" fill="var(--mute)">${b.g}</text>`});
- CORNERS.forEach(c=>{if(c.name)s+=`<line x1="${X(c.d/DS)}" x2="${X(c.d/DS)}" y1="${pt}" y2="${pt+h}" stroke="var(--mute)" stroke-dasharray="2 3"/>${o.lab?`<text x="${X(c.d/DS)+4}" y="${pt+h-6}" font-size="11" fill="var(--mute)">${W<420?'Hairpin':c.name}</text>`:''}`});
- [0,300,600,900].forEach(d=>{s+=`<text x="${X(d/DS)}" y="${H-3}" text-anchor="${d?d===900?'end':'middle':'start'}" font-size="11" fill="var(--mute)">${d} m</text>`});
- series.forEach(se=>{const p=se.d.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(Math.max(o.min,Math.min(o.max,v))).toFixed(1)}`).join('');s+=`<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w||2}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`});
+ let s='';(o.ticks||[]).forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${o.tf?o.tf(v):v}</text>`});
+ if(o.bands)o.bands.forEach(b=>{s+=`<rect x="${X(b.a)}" y="${pt}" width="${Math.max(0,X(b.b)-X(b.a))}" height="${h}" fill="var(--track)" opacity="${b.g%2?1:0}"/>`;if(X(b.b)-X(b.a)>16)s+=`<text x="${(X(b.a)+X(b.b))/2}" y="${pt+12}" text-anchor="middle" font-size="11" fill="var(--muted)">${b.g}</text>`});
+ CORNERS.forEach(c=>{if(c.name)s+=`<line x1="${X(c.d/DS)}" x2="${X(c.d/DS)}" y1="${pt}" y2="${pt+h}" stroke="var(--muted)" stroke-dasharray="2 3"/>${o.lab?`<text x="${X(c.d/DS)+4}" y="${pt+h-6}" font-size="11" fill="var(--muted)">${W<420?'Hairpin':c.name}</text>`:''}`});
+ [0,300,600,900].forEach(d=>{s+=`<text x="${X(d/DS)}" y="${H-3}" text-anchor="${d?d===900?'end':'middle':'start'}" font-size="11" fill="var(--muted)">${d} m</text>`});
+ series.forEach(se=>{const p=se.d.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(Math.max(o.min,Math.min(o.max,v))).toFixed(1)}`).join('');s+=`<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w||2.2}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`});
  const ci=+$('scrub').value;s+=`<line x1="${X(ci)}" x2="${X(ci)}" y1="${pt}" y2="${pt+h}" stroke="var(--ink)" stroke-width="1.5"/>`;
  svg.innerHTML=s;
 }
 function drawAll(){
- const r=RUNS[sel],c=RUNS[cmpI],d=delta(r,c),mx=Math.max(0.3,...d.map(Math.abs));
+ const r=RUNS[sel],c=RUNS[cmpI],d=r.t.map((x,i)=>x-c.t[i]),mx=Math.max(0.3,...d.map(Math.abs));
  const top=Math.ceil(spd(130)/20)*20;
- chart($('cs'),[{d:c.mph.map(spd),c:'var(--best)',dash:1},{d:r.mph.map(spd),c:'var(--red)'}],{min:0,max:top,ticks:[0,top/2,top],lab:1});
- chart($('cd'),[{d:d.map(()=>0),c:'var(--mute)',w:1},{d,c:'var(--red)'}],{min:-mx,max:mx,ticks:[-mx,0,mx],tf:v=>(v>0?'+':'')+v.toFixed(1)});
+ chart($('cs'),[{d:c.mph.map(spd),c:'var(--best)',dash:1},{d:r.mph.map(spd),c:'var(--run)'}],{min:0,max:top,ticks:[0,top/2,top],lab:1});
+ chart($('cd'),[{d:d.map(()=>0),c:'var(--muted)',w:1},{d,c:'var(--run)'}],{min:-mx,max:mx,ticks:[-mx,0,mx],tf:v=>(v>0?'+':'')+v.toFixed(1)});
  const bands=[];let a=0;for(let i=1;i<=N;i++)if(i===N||r.gear[i]!==r.gear[a]){bands.push({a,b:i-1,g:r.gear[a]});a=i}
- chart($('cr'),[{d:c.rpm,c:'var(--best)',dash:1,w:1.5},{d:r.rpm,c:'var(--red)'}],{min:4000,max:11500,ticks:[4000,8000,11500],tf:v=>v/1000+'k',bands});
- chart($('ct'),[{d:r.thr,c:'var(--red)'}],{min:0,max:100,ticks:[0,100],tf:v=>v+'%'});
+ chart($('cr'),[{d:c.rpm,c:'var(--best)',dash:1,w:1.5},{d:r.rpm,c:'var(--run)'}],{min:4000,max:11500,ticks:[4000,8000,11500],tf:v=>v/1000+'k',bands});
+ chart($('ct'),[{d:r.thr,c:'var(--run)'}],{min:0,max:100,ticks:[0,100],tf:v=>v+'%'});
  scrubRead();
 }
 function scrubRead(){const i=+$('scrub').value,r=RUNS[sel],c=RUNS[cmpI],dx=r.t[i]-c.t[i];
  $('sd').textContent=i*DS+' m';$('ss').textContent=Math.round(spd(r.mph[i]));$('sr').textContent=r.rpm[i].toLocaleString();$('sg').textContent=r.gear[i];$('st').textContent=r.thr[i]+'%';
- $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--red)':dx<-0.005?'var(--best)':'inherit'}
+ $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--bad)':dx<-0.005?'var(--good)':''}
 $('scrub').addEventListener('input',drawAll);
 function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
  $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=`${r.day} · Wiscombe Park, 900 m`;
  $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' ('+c.day.slice(0,3)+')';
  const shifts=r.gear.reduce((n,g,i)=>n+(i&&g>r.gear[i-1]?1:0),0);
  const hp=Math.round(spd(r.mph[CORNERS[1].d/DS]));
- const st=[['Run time',fmt(r.time)+'s'],['Gap to comparison',(dt>0?'+':'')+dt.toFixed(2)+'s'],['Peak speed',Math.round(spd(Math.max(...r.mph)))+' '+uu()],['Peak RPM',Math.max(...r.rpm).toLocaleString()],['Hairpin minimum',hp+' '+uu()],['Upshifts',shifts]];
- $('rstats').innerHTML=st.map(s=>`<div class="tile"><div class="lab">${s[0]}</div><div class="v num">${s[1]}</div></div>`).join('');
+ const st=[['Run time',fmt(r.time),'s'],['Gap to comparison',(dt>0?'+':'')+dt.toFixed(2),'s'],['Peak speed',Math.round(spd(Math.max(...r.mph))),uu()],['Peak RPM',Math.max(...r.rpm).toLocaleString(),''],['Hairpin minimum',hp,uu()],['Upshifts',shifts,'']];
+ $('rstats').innerHTML=st.map(s=>`<div class="stat"><span class="lab">${s[0]}</span><b class="num">${s[1]}<small>${s[2]}</small></b></div>`).join('');
  drawAll()}
 $('copy').addEventListener('click',()=>{const r=RUNS[sel];const csv='distance_m,time_s,speed_mph,rpm,gear,throttle\n'+r.t.map((t,i)=>[i*DS,t.toFixed(3),r.mph[i].toFixed(1),r.rpm[i],r.gear[i],r.thr[i]].join(',')).join('\n');
  navigator.clipboard.writeText(csv).then(()=>$('copied').textContent='Copied',()=>$('copied').textContent='Copy not allowed here')});
@@ -225,18 +243,18 @@ function live(){tick++;water=Math.min(86,water+0.18+Math.random()*0.05);
  const blip=tick%40>34,rpm=blip?4200+Math.round(Math.random()*1500):1150+Math.round(Math.random()*80);
  const batt=13.6+Math.random()*0.1,air=12+Math.round(Math.random()*0.6);
  $('lw').textContent=Math.round(water);$('garc').setAttribute('stroke-dasharray',`${Math.min(1,(water-20)/100)*396} 528`);
- const hot=water>=S.w1,ready=water>=S.w2;$('garc').setAttribute('stroke',hot?'var(--red)':ready?'var(--best)':'var(--warn)');
- $('lstat').textContent=hot?'Too hot':ready?'Ready to run':'Warming up';$('lstat').style.color=hot?'var(--red)':ready?'var(--best)':'var(--warn)';
+ const hot=water>=S.w1,ready=water>=S.w2,col=hot?'var(--bad)':ready?'var(--good)':'var(--warn)';$('garc').setAttribute('stroke',col);
+ $('lstat').textContent=hot?'Too hot':ready?'Ready to run':'Warming up';$('lstat').style.color=col;
  $('lnote').textContent=ready?(hot?'Above '+S.w1+'°C':'Water above '+S.w2+'°C'):'Ready to run at '+S.w2+'°C';
  $('lr').textContent=rpm.toLocaleString();$('lrb').style.width=rpm/115+'%';$('lt').textContent=blip?35:0;$('ltb').style.width=(blip?35:0)+'%';
- $('lb').textContent=batt.toFixed(1);$('lb').style.color=batt<S.w3?'var(--red)':'';$('la').textContent=air;$('lc').textContent=96+Math.round(Math.random()*8)}
+ $('lb').textContent=batt.toFixed(1);$('lb').style.color=batt<S.w3?'var(--bad)':'';$('la').textContent=air;$('lc').textContent=96+Math.round(Math.random()*8)}
 setInterval(live,400);live();
 
-const COL=['var(--best)','var(--best)','var(--best)','var(--warn)','var(--warn)','var(--warn)','var(--warn)','var(--red)','var(--red)','var(--red)'];
+const COL=['var(--good)','var(--good)','var(--good)','var(--yellow)','var(--yellow)','var(--yellow)','var(--yellow)','var(--bad)','var(--bad)','var(--bad)'];
 $('leds').innerHTML=COL.map(()=>'<i></i>').join('');
 let flash=false;setInterval(()=>{flash=!flash;leds()},180);
-function leds(){const r=+$('pv').value,n=r>=S.s2?10:Math.max(0,Math.min(10,Math.floor((r-S.s1)/((S.s2-S.s1)/10))+1*(r>=S.s1)));
- [...$('leds').children].forEach((e,i)=>e.style.background=r>=S.s2?(flash?'var(--red)':'var(--line)'):i<n?COL[i]:'var(--line)')}
+function leds(){const r=+$('pv').value,n=r<S.s1?0:Math.min(10,Math.floor((r-S.s1)/((S.s2-S.s1)/10))+1);
+ [...$('leds').children].forEach((e,i)=>e.style.background=r>=S.s2?(flash?'var(--bad)':'var(--track)'):i<n?COL[i]:'var(--track)')}
 function setup(){[['s1',v=>(+v).toLocaleString()+' rpm'],['s2',v=>(+v).toLocaleString()+' rpm'],['w1',v=>v+'°C'],['w2',v=>v+'°C'],['w3',v=>(+v).toFixed(1)+' V']].forEach(([k,f])=>{$(k).value=S[k];$(k+'o').textContent=f(S[k]);
  $(k).oninput=e=>{S[k]=+e.target.value;if(k==='s1'&&S.s1>=S.s2-500){S.s2=S.s1+500;$('s2').value=S.s2;$('s2o').textContent=S.s2.toLocaleString()+' rpm'}if(k==='s2'&&S.s2<=S.s1+500){S.s1=S.s2-500;$('s1').value=S.s1;$('s1o').textContent=S.s1.toLocaleString()+' rpm'}$(k+'o').textContent=f(S[k]);save();leds()}});
  $('pvo').textContent=(+$('pv').value).toLocaleString()+' rpm';
@@ -244,6 +262,8 @@ function setup(){[['s1',v=>(+v).toLocaleString()+' rpm'],['s2',v=>(+v).toLocaleS
 $('pv').addEventListener('input',e=>{$('pvo').textContent=(+e.target.value).toLocaleString()+' rpm';leds()});
 $('units').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.units=b.dataset.u;save();setup();list();detail()});
 
+const navEl=document.querySelector('nav'),head=document.querySelector('header'),conn=document.querySelector('.conn'),wide=matchMedia('(min-width:900px)');
+const place=()=>{if(wide.matches)head.insertBefore(navEl,conn);else document.body.insertBefore(navEl,document.querySelector('script'))};place();wide.addEventListener('change',place);
 setup();list();detail();views();
 }
 </script>
