@@ -231,8 +231,8 @@ Andrew's car already has a shift light and a gear display, so those stay as futu
 ## Next steps
 
 - [x] Check the car's CAN socket pinout (SBD's wiring sheet)
-- [ ] His gear indicator and rev lights are **Geartronics**, run from a sensor on the gearbox. Find out which unit (a photo of its label), and whether the gear also goes into the 9A4 (then it's on the CAN bus for free)
-- [ ] If not: read the gear sensor's 0–5V signal alongside the Geartronics unit with a small ADC board (listen-only, never loading the wire), learning each gear's voltage like their display does
+- [x] His gear indicator and rev lights are **Geartronics**, reading the standard Hayabusa gear position sensor. That sensor isn't wired to the 9A4, so the gear isn't on the CAN bus
+- [ ] Read the gear sensor ourselves: tap its signal wire (pink on Suzuki looms) and ground, through a 100k/150k divider into an **ADS1115** ADC board (£10.10, I²C on pins 2 and 3, so no clash with the CAN board). It draws next to nothing, so the Geartronics display won't notice. Then a "learn the gears" step in Setup, one gear at a time, like Geartronics' own set-up
 - [ ] See what the 9A4 is already broadcasting (Easimap)
 - [ ] Decode the stream: RPM, gear, water temperature, throttle, battery
 - [ ] Swap the pretend engine in `martini_pi.py` for the real CAN feed, and log real runs
