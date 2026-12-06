@@ -38,7 +38,7 @@ header h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-hei
 .mk{width:16px;height:32px;flex:none;overflow:visible}.mk path{fill:none;stroke:var(--indigo);stroke-linecap:round;stroke-linejoin:round}.mk circle{fill:var(--amber)}
 .word{display:inline-flex;font:700 26px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;letter-spacing:-.03em}.word span{display:inline-block}
 .conn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--track);color:var(--muted);white-space:nowrap}
-.conn i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.conn i{width:7px;height:7px;border-radius:50%;background:var(--amber)}.conn.live i{background:var(--good)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;display:block;text-align:center;padding:9px 0 10px;color:var(--muted);font-size:11px;font-weight:600;text-decoration:none;min-height:56px}
 nav a[aria-current=page]{color:var(--indigo)}
@@ -78,7 +78,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 <header>
  <div class="who"><span>Andrew Forsyth · OMS CF04 · Hayabusa 1400</span></div>
  <h1 class="brand"><button id="mark" aria-label="Martini, replay intro"><svg viewBox="-60 -60 780 1560" class="mk" aria-hidden="true"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" stroke-width="150"/><circle r="110" transform="translate(660 410)"/></svg><span class="word" aria-hidden="true"><span>M</span><span>a</span><span>r</span><span>t</span><span>i</span><span>n</span><span>i</span></span></button></h1>
- <span class="conn"><i></i>Linked to CF04</span>
+ <span class="conn" id="conn"><i></i><span id="connT">Demo mode</span></span>
 </header>
 <main>
 <p class="demo">Prototype. Run times and splits are Andrew's real Wiscombe 2025 timings; the speed, RPM and throttle traces in between are simulated to fit them until the Pi is logging from the car.</p>
@@ -204,7 +204,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 <style>
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}.row input{grid-column:1/-1}.row output{font-weight:600}
-.leds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:4px 0 8px}.leds i{height:14px;border-radius:7px;background:var(--track);transition:background .08s}
+.leds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 0 8px}.leds i{height:14px;border-radius:7px;background:var(--track);transition:background .08s}
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 14px;min-height:34px;border-radius:999px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
 </style>
 <section class="view" id="v-setup" aria-label="Setup">
@@ -213,6 +213,8 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   <div class="row"><label for="pv">Preview at</label><output class="num" id="pvo"></output><input type="range" id="pv" min="6000" max="11500" step="100" value="10200"></div>
   <div class="row"><label for="s1">First light at</label><output class="num" id="s1o"></output><input type="range" id="s1" min="6000" max="10500" step="100"></div>
   <div class="row"><label for="s2">Shift (all flashing) at</label><output class="num" id="s2o"></output><input type="range" id="s2" min="8000" max="11500" step="100"></div>
+  <div class="row"><label for="br">Brightness on the Pi</label><output class="num" id="bro"></output><input type="range" id="br" min="2" max="60" step="1"></div>
+  <div class="row"><span id="lightsT" class="lab">Not connected to the Pi: open Martini from the Pi to drive the real lights.</span><button class="btn" id="test">Test lights</button></div>
  </div>
  <div class="card"><h2>Warnings</h2>
   <div class="row"><label for="w1">Water temp too high</label><output class="num" id="w1o"></output><input type="range" id="w1" min="90" max="115" step="1"></div>
@@ -220,7 +222,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   <div class="row"><label for="w3">Battery low below</label><output class="num" id="w3o"></output><input type="range" id="w3" min="11" max="13" step="0.1"></div>
   <div class="row"><span>Speed units</span><span class="seg" id="units"><button data-u="mph">mph</button><button data-u="kmh">km/h</button></span></div>
  </div>
- <p class="lab">Settings save on the Pi and go to the in-car lights when he connects.</p>
+ <p class="lab">When Martini is opened from the Pi, shift-light changes go straight to the Blinkt! lights.</p>
 </section>
 </main>
  <nav aria-label="Views">
@@ -232,7 +234,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={s1:9000,s2:10800,w1:105,w2:70,w3:12,units:'mph'};
+const S={s1:9000,s2:10800,w1:105,w2:70,w3:12,units:'mph',br:15};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cf04')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cf04',JSON.stringify(S))}catch(e){}};
 const KM=[4.2,5.6,6.9,8,9,9.8];
@@ -320,12 +322,13 @@ function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,p
  $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--bad)':dx<-0.005?'var(--good)':'';
  $('where').textContent=whereAt(pos*DS);
  ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}})}
-function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop();return}raf=requestAnimationFrame(frame)}
-function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
-function stop(){playing=false;cancelAnimationFrame(raf);$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
+function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
+function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate})}
+function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay()}
+function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');playing=false;cancelAnimationFrame(raf);$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
 $('play').addEventListener('click',()=>playing?stop():play());
 $('scrub').addEventListener('input',e=>{stop();pos=+e.target.value;update()});
-$('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now()}});
+$('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now();piReplay()}});
 [...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
 addEventListener('hashchange',stop);
 function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
@@ -342,25 +345,27 @@ $('copy').addEventListener('click',()=>{const r=RUNS[sel];const csv='distance_m,
 const ro=new ResizeObserver(()=>{if($('v-runs').classList.contains('on'))drawAll()});ro.observe($('cs'));pos=119;
 
 let water=46,tick=0;
-function live(){tick++;water=Math.min(86,water+0.18+Math.random()*0.05);
- const blip=tick%40>34,rpm=blip?4200+Math.round(Math.random()*1500):1150+Math.round(Math.random()*80);
- const batt=13.6+Math.random()*0.1,air=12+Math.round(Math.random()*0.6);
+function live(){tick++;let blip,rpm,batt,air,thr,gearT='N';const ps=PI.on&&PI.state;
+ if(ps&&ps.rpm!=null){rpm=ps.rpm;water=ps.water;batt=ps.batt;air=ps.air||12;thr=ps.thr||0;gearT=ps.gear?String(ps.gear):'N'}
+ else{water=Math.min(86,water+0.18+Math.random()*0.05);blip=tick%40>34;rpm=blip?4200+Math.round(Math.random()*1500):1150+Math.round(Math.random()*80);batt=13.6+Math.random()*0.1;air=12+Math.round(Math.random()*0.6);thr=blip?35:0}
+ $('lg').textContent=gearT;
  $('lw').textContent=Math.round(water);$('garc').setAttribute('stroke-dasharray',`${Math.min(1,(water-20)/100)*396} 528`);
  const hot=water>=S.w1,ready=water>=S.w2,col=hot?'var(--bad)':ready?'var(--good)':'var(--warn)';$('garc').setAttribute('stroke',col);
  $('lstat').textContent=hot?'Too hot':ready?'Ready to run':'Warming up';$('lstat').style.color=col;
  $('lnote').textContent=ready?(hot?'Above '+S.w1+'°C':'Water above '+S.w2+'°C'):'Ready to run at '+S.w2+'°C';
- $('lr').textContent=rpm.toLocaleString();$('lrb').style.width=rpm/115+'%';$('lt').textContent=blip?35:0;$('ltb').style.width=(blip?35:0)+'%';
- $('lb').textContent=batt.toFixed(1);$('lb').style.color=batt<S.w3?'var(--bad)':'';$('la').textContent=air;$('lc').textContent=96+Math.round(Math.random()*8)}
-setInterval(live,400);live();
+ $('lr').textContent=rpm.toLocaleString();$('lrb').style.width=rpm/115+'%';$('lt').textContent=thr;$('ltb').style.width=thr+'%';
+ $('lb').textContent=batt.toFixed(1);$('lb').style.color=batt<S.w3?'var(--bad)':'';$('la').textContent=air;$('lc').textContent=ps?Math.round(PI.rate):96+Math.round(Math.random()*8)}
+setInterval(live,250);
 
-const COL=['var(--good)','var(--good)','var(--good)','var(--yellow)','var(--yellow)','var(--yellow)','var(--yellow)','var(--bad)','var(--bad)','var(--bad)'];
+const COL=['var(--good)','var(--good)','var(--good)','var(--yellow)','var(--yellow)','var(--yellow)','var(--bad)','var(--bad)'];
 $('leds').innerHTML=COL.map(()=>'<i></i>').join('');
 let flash=false;setInterval(()=>{flash=!flash;leds()},180);
-function leds(){const r=+$('pv').value,n=r<S.s1?0:Math.min(10,Math.floor((r-S.s1)/((S.s2-S.s1)/10))+1);
+function leds(){const r=+$('pv').value,n=r<S.s1?0:Math.min(8,Math.floor((r-S.s1)/((S.s2-S.s1)/8))+1);
  [...$('leds').children].forEach((e,i)=>e.style.background=r>=S.s2?(flash?'var(--bad)':'var(--track)'):i<n?COL[i]:'var(--track)')}
 function setup(){[['s1',v=>(+v).toLocaleString()+' rpm'],['s2',v=>(+v).toLocaleString()+' rpm'],['w1',v=>v+'°C'],['w2',v=>v+'°C'],['w3',v=>(+v).toFixed(1)+' V']].forEach(([k,f])=>{$(k).value=S[k];$(k+'o').textContent=f(S[k]);
- $(k).oninput=e=>{S[k]=+e.target.value;if(k==='s1'&&S.s1>=S.s2-500){S.s2=S.s1+500;$('s2').value=S.s2;$('s2o').textContent=S.s2.toLocaleString()+' rpm'}if(k==='s2'&&S.s2<=S.s1+500){S.s1=S.s2-500;$('s1').value=S.s1;$('s1o').textContent=S.s1.toLocaleString()+' rpm'}$(k+'o').textContent=f(S[k]);save();leds()}});
+ $(k).oninput=e=>{S[k]=+e.target.value;if(k==='s1'&&S.s1>=S.s2-500){S.s2=S.s1+500;$('s2').value=S.s2;$('s2o').textContent=S.s2.toLocaleString()+' rpm'}if(k==='s2'&&S.s2<=S.s1+500){S.s1=S.s2-500;$('s1').value=S.s1;$('s1o').textContent=S.s1.toLocaleString()+' rpm'}$(k+'o').textContent=f(S[k]);save();leds();if(k==='s1'||k==='s2')piSettings()}});
  $('pvo').textContent=(+$('pv').value).toLocaleString()+' rpm';
+ $('br').value=S.br;$('bro').textContent=S.br+'%';
  document.querySelectorAll('#units button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===S.units))}
 $('pv').addEventListener('input',e=>{$('pvo').textContent=(+e.target.value).toLocaleString()+' rpm';leds()});
 $('units').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.units=b.dataset.u;save();setup();list();detail()});
@@ -385,12 +390,32 @@ function intro(){const sp=$('splash');spT.forEach(clearTimeout);spT=[];
  const run=2500+w;
  const L=$('spLeds');L.classList.remove('go');[...L.children].forEach((e,i)=>{e.style.setProperty('--c',LEDC[i]);e.style.setProperty('--d',((run)/1000+i*0.05)+'s')});
  void L.offsetWidth;L.classList.add('go');$('spStat').textContent='Looking for the car…';
- spT.push(setTimeout(()=>{$('spStat').innerHTML='Linked to <b>CF04</b> · Pi Zero W'},run+600));
+ spT.push(setTimeout(()=>{$('spStat').innerHTML=PI.on?`Linked to <b>${esc(PI.host)}</b> · ${PI.lights==='terminal'?'no lights fitted':'Blinkt! lights on'}`:'No Pi found · <b>demo mode</b>'},run+600));
  spT.push(setTimeout(()=>{sp.classList.add('out');brandIn($('mark').querySelector('.mk'),[...document.querySelectorAll('#mark .word span')],250)},run+1600));
  spT.push(setTimeout(()=>{sp.style.display='none'},run+2300))}
 $('splash').addEventListener('click',()=>{spT.forEach(clearTimeout);$('splash').classList.add('out');setTimeout(()=>{$('splash').style.display='none'},600)});
 $('mark').addEventListener('click',intro);
-setup();list();detail();views();intro();
+// ---- link to the Pi (only when Martini is served by the Pi itself)
+const PI={on:false,host:'',lights:'',state:null,rate:0,n:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function piPost(path,body){if(!PI.on)return Promise.resolve(null);return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(r=>r.json()).catch(()=>null)}
+let setT=0;function piSettings(){clearTimeout(setT);setT=setTimeout(()=>piPost('/api/settings',{s1:S.s1,s2:S.s2,bright:S.br/100}),150)}
+function linked(on){$('conn').classList.toggle('live',on);$('connT').textContent=on?'Linked to '+PI.host:'Demo mode';
+ $('lightsT').textContent=on?(PI.lights==='terminal'?`Linked to ${PI.host}, but no Blinkt! found`:`Linked to ${PI.host} · Blinkt! lights on`):'Not connected to the Pi: open Martini from the Pi to drive the real lights.'}
+async function findPi(){
+ if(!/^https?:$/.test(location.protocol)||/github\.io$|claude\.ai$|claudeusercontent/.test(location.hostname))return;
+ try{const r=await fetch('/api/hello',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.app!=='martini')return;
+  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);save();setup();linked(true);
+  const es=new EventSource('/api/events');let last=performance.now();
+  es.onmessage=e=>{PI.state=JSON.parse(e.data);PI.n++;const now=performance.now();if(now-last>1000){PI.rate=PI.n*1000/(now-last);PI.n=0;last=now}
+   if(PI.state.mode==='replay'&&!playing&&PI.state.run&&$('v-live').classList.contains('on')){}};
+  es.onerror=()=>{linked(false);PI.state=null};es.onopen=()=>linked(true);
+ }catch(e){}}
+$('br').addEventListener('input',e=>{S.br=+e.target.value;$('bro').textContent=S.br+'%';save();piSettings()});
+$('test').addEventListener('click',()=>{if(PI.on)piPost('/api/test');else{$('lightsT').textContent='Open Martini from the Pi (http://RaspberryPiZero2.local:8080) to test the real lights.'}
+ let k=0;const t=setInterval(()=>{$('pv').value=S.s1+(S.s2-S.s1)*k/10;$('pvo').textContent=Math.round(+$('pv').value).toLocaleString()+' rpm';leds();if(++k>13){clearInterval(t)}},120)});
+findPi();
+setup();list();detail();views();intro();live();
 $('ideal').innerHTML=`Best possible from his best sections: <b class="num" style="color:var(--ink)">${IDEAL.toFixed(2)}s</b> (launch ${SEC[0].toFixed(2)} + to Split 1 ${SEC[1].toFixed(2)} + to the finish ${SEC[2].toFixed(2)}), ${(RUNS[bestI].time-IDEAL).toFixed(2)}s quicker than his best. Hill record: 31.77s, Matt Ryder (Gould GR59), 2024.`;
 }
 </script>

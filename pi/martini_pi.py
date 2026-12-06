@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Martini on the Pi: shift lights on a Pimoroni Blinkt! and a live feed for the Martini app.
+
+Runs on a Raspberry Pi Zero 2 W (or any Pi) with a Blinkt! on the GPIO header.
+Serves the Martini web app at http://<pi>.local:8080 and talks to it over a small JSON API:
+
+  GET  /api/hello      who am I, current settings
+  GET  /api/events     live state as Server-Sent Events (about 20 a second)
+  POST /api/replay     play a run sent by the app (time, rpm, gear, mph, throttle arrays)
+  POST /api/stop       stop a replay and go back to idling
+  POST /api/settings   shift-light points and brightness  {"s1":9000,"s2":10800,"bright":0.15}
+  POST /api/test       sweep the lights so you can see they work
+
+No car yet, so while idle it pretends to be a warm-up in the paddock: idling with the odd blip.
+Later the idle/replay source gets swapped for the real CAN feed from the MBE 9A4.
+
+Standard library only. For the lights it uses the `blinkt` library if it is installed,
+otherwise drives the APA102 LEDs directly with gpiozero. Run with --no-leds to test without
+any hardware (the lights are drawn in the terminal instead).
+"""
+import argparse, json, math, os, random, socket, sys, threading, time
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = os.path.dirname(HERE)                  # repo root, where index.html lives
+SETTINGS_FILE = os.path.join(HERE, 'settings.json')
+DEFAULTS = {'s1': 9000, 's2': 10800, 'bright': 0.15}
+
+# ---------------------------------------------------------------- lights
+GREEN, AMBER, RED = (0, 200, 40), (255, 150, 0), (255, 0, 0)
+COLOURS = [GREEN, GREEN, GREEN, AMBER, AMBER, AMBER, RED, RED]   # 8 pixels, left to right
+
+
+class Lights:
+    """Eight APA102 pixels. Tries the blinkt library, then gpiozero, else draws in the terminal."""
+    DAT, CLK = 23, 24                              # Blinkt! pins (BCM numbering)
+
+    def __init__(self, enabled=True):
+        self.kind = 'terminal'
+        self.px = [(0, 0, 0)] * 8
+        self.last = None
+        if not enabled:
+            return
+        try:
+            import blinkt
+            blinkt.set_clear_on_exit(True)
+            self.blinkt, self.kind = blinkt, 'blinkt'
+            return
+        except Exception:
+            pass
+        try:
+            from gpiozero import DigitalOutputDevice
+            self.dat, self.clk = DigitalOutputDevice(self.DAT), DigitalOutputDevice(self.CLK)
+            self.kind = 'gpiozero'
+        except Exception as e:
+            print(f'No LED driver found ({e}); drawing the lights in the terminal instead.', file=sys.stderr)
+
+    def _byte(self, b):
+        for i in range(7, -1, -1):
+            self.dat.value = (b >> i) & 1
+            self.clk.on(); self.clk.off()
+
+    def show(self, px, bright):
+        if px == self.last:
+            return
+        self.last = list(px)
+        if self.kind == 'blinkt':
+            for i, (r, g, b) in enumerate(px):
+                self.blinkt.set_pixel(i, r, g, b, bright)
+            self.blinkt.show()
+        elif self.kind == 'gpiozero':
+            self.dat.off()
+            for _ in range(32):                    # start frame
+                self.clk.on(); self.clk.off()
+            lvl = max(1, min(31, int(bright * 31)))
+            for r, g, b in px:
+                self._byte(0b11100000 | lvl); self._byte(b); self._byte(g); self._byte(r)
+            self.dat.off()
+            for _ in range(36):                    # end frame
+                self.clk.on(); self.clk.off()
+        else:
+            blocks = ''.join('\x1b[38;2;%d;%d;%dm●' % c if c != (0, 0, 0) else '\x1b[38;2;60;60;60m○' for c in px)
+            sys.stdout.write('\r  ' + blocks + '\x1b[0m ')
+            sys.stdout.flush()
+
+    def off(self):
+        self.show([(0, 0, 0)] * 8, 0.1)
+
+
+def shift_pixels(rpm, s1, s2, flash_on):
+    """The shift-light pattern for a given rpm: fills green, amber, red; all flash red at the shift point."""
+    if rpm >= s2:
+        return [RED if flash_on else (0, 0, 0)] * 8
+    if rpm < s1:
+        return [(0, 0, 0)] * 8
+    n = min(8, int((rpm - s1) / ((s2 - s1) / 8)) + 1)
+    return [COLOURS[i] if i < n else (0, 0, 0) for i in range(8)]
+
+
+# ---------------------------------------------------------------- engine (the bit that will become CAN)
+class Engine:
+    def __init__(self, lights, settings):
+        self.lights, self.s = lights, settings
+        self.lock = threading.Lock()
+        self.mode = 'idle'                         # idle | replay | test
+        self.run = None
+        self.water = 46.0
+        self.state = {}
+        self.finished_at = 0
+        self.test_until = 0
+        self.t0 = time.monotonic()
+
+    # replays arrive from the app as arrays sampled every 5 m up the hill
+    def start_replay(self, data):
+        with self.lock:
+            self.run = {k: data[k] for k in ('t', 'rpm', 'gear', 'mph', 'thr')}
+            self.run['name'] = str(data.get('name', 'Run'))[:40]
+            self.run['rate'] = float(data.get('rate', 1)) or 1.0
+            self.run['start'] = float(data.get('start', 0))
+            self.run['wall'] = time.monotonic()
+            self.mode = 'replay'
+
+    def stop(self):
+        with self.lock:
+            self.mode, self.run = 'idle', None
+
+    def test(self):
+        with self.lock:
+            self.mode, self.test_until = 'test', time.monotonic() + 2.4
+
+    def _at(self, arr_t, el):
+        """Fractional index into the run for elapsed time el."""
+        if el <= 0:
+            return 0.0
+        if el >= arr_t[-1]:
+            return float(len(arr_t) - 1)
+        lo, hi = 0, len(arr_t) - 1
+        while hi - lo > 1:
+            m = (lo + hi) // 2
+            if arr_t[m] <= el: lo = m
+            else: hi = m
+        return lo + (el - arr_t[lo]) / (arr_t[hi] - arr_t[lo])
+
+    def tick(self):
+        now = time.monotonic()
+        flash = int(now * 8) % 2 == 0
+        s1, s2, br = self.s['s1'], self.s['s2'], self.s['bright']
+        self.water = min(86.0, self.water + 0.012)
+        with self.lock:
+            mode, run = self.mode, self.run
+        if mode == 'test':
+            k = int((now - (self.test_until - 2.4)) / 0.12)
+            if now > self.test_until:
+                self.stop(); mode = 'idle'
+            else:
+                px = [COLOURS[i] if i <= k % 10 else (0, 0, 0) for i in range(8)] if k < 20 else [RED if flash else (0, 0, 0)] * 8
+                self.lights.show(px, br)
+                self.state = {'mode': 'test'}
+                return
+        if mode == 'replay':
+            el = run['start'] + (now - run['wall']) * run['rate']
+            x = self._at(run['t'], el)
+            i = min(len(run['t']) - 1, int(round(x)))
+            if el >= run['t'][-1]:
+                # chequered flourish at the finish, then back to idle
+                if not self.finished_at:
+                    self.finished_at = now
+                k = int((now - self.finished_at) * 10)
+                px = [GREEN if (j + k) % 2 else (0, 0, 0) for j in range(8)]
+                self.lights.show(px, br)
+                if now - self.finished_at > 1.6:
+                    self.finished_at = 0; self.stop()
+                rpm = 4200
+            else:
+                rpm = int(run['rpm'][i])
+                self.lights.show(shift_pixels(rpm, s1, s2, flash), br)
+            self.state = {'mode': 'replay', 'run': run['name'], 'el': round(min(el, run['t'][-1]), 3), 'x': round(x, 3),
+                          'rpm': rpm, 'gear': int(run['gear'][i]), 'mph': round(run['mph'][i], 1), 'thr': int(run['thr'][i]),
+                          'water': round(self.water, 1), 'batt': 13.6}
+            return
+        # idle: ticking over with the odd blip, one dim pixel breathing so you can see it's alive
+        blip = (now - self.t0) % 9 > 8.0
+        rpm = int(4200 + 1800 * math.sin((now % 1) * math.pi)) if blip else 1150 + random.randint(0, 80)
+        px = shift_pixels(rpm, s1, s2, flash)
+        if not any(c != (0, 0, 0) for c in px):
+            lvl = 0.5 + 0.5 * math.sin(now * 2.2)
+            px[0] = (0, int(30 + 90 * lvl), int(6 + 18 * lvl))
+        self.lights.show(px, br)
+        self.state = {'mode': 'idle', 'rpm': rpm, 'gear': 0, 'mph': 0, 'thr': 35 if blip else 0,
+                      'water': round(self.water, 1), 'batt': round(13.6 + random.random() * 0.1, 2), 'air': 12}
+
+    def loop(self):
+        while True:
+            try:
+                self.tick()
+            except Exception as e:                   # never let the lights loop die
+                print('tick error:', e, file=sys.stderr)
+            time.sleep(0.02)
+
+
+# ---------------------------------------------------------------- web
+def load_settings():
+    s = dict(DEFAULTS)
+    try:
+        with open(SETTINGS_FILE) as f:
+            s.update({k: v for k, v in json.load(f).items() if k in DEFAULTS})
+    except Exception:
+        pass
+    return s
+
+
+def save_settings(s):
+    try:
+        with open(SETTINGS_FILE, 'w') as f:
+            json.dump(s, f)
+    except Exception as e:
+        print('could not save settings:', e, file=sys.stderr)
+
+
+def make_handler(engine, settings, hostname):
+    class H(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=APP_DIR, **k)
+
+        def log_message(self, *a):
+            pass
+
+        def _json(self, obj, code=200):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _body(self):
+            n = int(self.headers.get('Content-Length') or 0)
+            if n > 200_000:
+                raise ValueError('too big')
+            return json.loads(self.rfile.read(n) or b'{}')
+
+        def do_GET(self):
+            if self.path.startswith('/api/hello'):
+                return self._json({'app': 'martini', 'host': hostname, 'lights': engine.lights.kind, **settings})
+            if self.path.startswith('/api/events'):
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream')
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                try:
+                    while True:
+                        self.wfile.write(b'data: ' + json.dumps(engine.state).encode() + b'\n\n')
+                        self.wfile.flush()
+                        time.sleep(0.05)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+            if self.path.startswith('/pi/'):
+                return self.send_error(404)       # keep the Pi's own files private
+            return super().do_GET()
+
+        def do_POST(self):
+            try:
+                data = self._body()
+            except Exception:
+                return self._json({'ok': False, 'error': 'bad request'}, 400)
+            if self.path == '/api/replay':
+                try:
+                    n = len(data['t'])
+                    assert 2 <= n <= 2000 and all(len(data[k]) == n for k in ('rpm', 'gear', 'mph', 'thr'))
+                    engine.start_replay(data)
+                except Exception:
+                    return self._json({'ok': False, 'error': 'bad run'}, 400)
+                return self._json({'ok': True})
+            if self.path == '/api/stop':
+                engine.stop(); return self._json({'ok': True})
+            if self.path == '/api/test':
+                engine.test(); return self._json({'ok': True})
+            if self.path == '/api/settings':
+                for k in DEFAULTS:
+                    if k in data:
+                        try:
+                            v = float(data[k])
+                        except (TypeError, ValueError):
+                            continue
+                        settings[k] = max(0.02, min(1.0, v)) if k == 'bright' else int(max(3000, min(14000, v)))
+                if settings['s2'] <= settings['s1'] + 200:
+                    settings['s2'] = settings['s1'] + 200
+                save_settings(settings)
+                return self._json({'ok': True, **settings})
+            return self._json({'ok': False, 'error': 'not found'}, 404)
+    return H
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Martini shift lights and live feed')
+    ap.add_argument('--port', type=int, default=8080)
+    ap.add_argument('--no-leds', action='store_true', help='no hardware: draw the lights in the terminal')
+    a = ap.parse_args()
+    settings = load_settings()
+    lights = Lights(enabled=not a.no_leds)
+    engine = Engine(lights, settings)
+    host = socket.gethostname()
+    threading.Thread(target=engine.loop, daemon=True).start()
+    engine.test()                                  # hello sweep on start-up
+    srv = ThreadingHTTPServer(('0.0.0.0', a.port), make_handler(engine, settings, host))
+    srv.daemon_threads = True
+    print(f'Martini on {host}: lights via {lights.kind}. Open http://{host}.local:{a.port} on your phone.', file=sys.stderr)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        lights.off()
+
+
+if __name__ == '__main__':
+    main()

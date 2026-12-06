@@ -1,0 +1,14 @@
+[Unit]
+Description=Martini shift lights and live feed
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=davidjforsyth
+WorkingDirectory=/home/davidjforsyth/martini
+ExecStart=/usr/bin/python3 /home/davidjforsyth/martini/pi/martini_pi.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
