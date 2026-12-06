@@ -152,6 +152,12 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .vcap{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:999px}
 .vsnd{position:absolute;right:8px;bottom:8px;min-height:34px;padding:0 13px;border-radius:999px;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 12px/1 inherit;cursor:pointer}
 .vsnd[aria-pressed=true]{background:var(--amber)}
+.addvid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 8px}
+.vadd{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--indigo);color:var(--indigo);font-weight:600;font-size:14px;cursor:pointer}
+.vadd input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.vadd.busy{opacity:.6;pointer-events:none}
+.vnudge{display:inline-flex;gap:6px}.vnudge button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:600;cursor:pointer}
+.vstat{flex-basis:100%;margin:0;min-height:0}.vstat:empty{display:none}
 @media (min-width:900px){
  main{max-width:1180px}
  header{padding-left:max(16px,calc((100vw - 1180px)/2 + 16px));padding-right:max(16px,calc((100vw - 1180px)/2 + 16px))}
@@ -181,7 +187,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  <div class="rgrid">
  <div class="card replay" id="replay">
   <div class="rp-top"><h2>Replay</h2><span class="seg" id="rspeed"><button data-s="0.5">½×</button><button data-s="1">1×</button><button data-s="2">2×</button></span></div>
-  <div class="vid" id="vidBox" hidden><video id="vid" src="media/wiscombe-onboard.mp4" poster="media/wiscombe-onboard.jpg" playsinline muted preload="metadata"></video><span class="vcap">Andrew's onboard · follows the replay</span><button class="vsnd" id="vsnd" type="button">Sound off</button></div>
+  <div class="vid" id="vidBox" hidden><video id="vid" src="media/wiscombe-onboard.mp4" poster="media/wiscombe-onboard.jpg" playsinline muted preload="metadata"></video><span class="vcap" id="vcap">Andrew's onboard · follows the replay</span><button class="vsnd" id="vsnd" type="button">Sound off</button></div>
   <div class="rp-body">
    <svg viewBox="-130 -110 1010 1660" class="map" id="map" role="img" aria-label="Wiscombe Park course map with this run and the ghost run"><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-base"/><path d="M 12 1372 C 22 1380 51 1405 70 1418 C 89 1431 111 1444 128 1448 C 145 1452 162 1449 172 1442 C 182 1435 183 1435 186 1408 C 189 1381 188 1326 190 1280 C 192 1234 193 1180 196 1130 C 199 1080 205 1022 210 980 C 215 938 223 911 225 880 C 227 849 223 817 220 795 C 217 773 208 766 208 748 C 208 730 216 710 222 690 C 228 670 242 647 244 625 C 246 603 239 581 232 560 C 225 539 211 520 202 500 C 193 480 189 459 178 442 C 167 425 149 415 138 398 C 127 381 116 361 110 338 C 104 315 103 289 100 260 C 97 231 99 192 94 165 C 89 138 80 118 70 100 C 60 82 43 69 36 58 C 29 47 24 39 26 32 C 28 25 38 17 46 16 C 54 15 55 12 72 26 C 89 40 117 71 150 100 C 183 129 230 167 270 200 C 310 233 353 270 390 300 C 427 330 460 355 490 380 C 520 405 548 428 570 448 C 592 468 606 488 620 498 C 634 508 645 511 652 508 C 659 505 661 494 662 478 C 663 462 660 421 660 410" class="m-trail" id="mTrail" pathLength="1"/><g class="m-lab"><text x="-120" y="1320" text-anchor="start">Start</text><text x="214" y="1500" text-anchor="start">Wis</text><text x="236" y="1180" text-anchor="start">Esses</text><text x="186" y="770" text-anchor="end">Gate</text><text x="262" y="520" text-anchor="start">Esses</text><text x="70" y="-34" text-anchor="start">Sawbench</text><text x="662" y="624" text-anchor="middle">Martini</text><text x="660" y="340" text-anchor="middle">Finish</text></g><circle r="40" class="m-ghost" id="mGhost"/><circle r="46" class="m-dot" id="mDot"/></svg>
    <div class="rp-nums">
@@ -194,6 +200,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
    </div>
   </div>
   <div class="rp-ctl"><button class="playbtn" id="play" aria-label="Play replay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button><input type="range" id="scrub" min="0" max="183" step="0.01" value="0" aria-label="Position in the run"><span class="num lab" id="sd">0 m</span></div>
+  <div class="addvid"><label class="vadd"><input type="file" accept="video/*" id="vfile"><span id="vaddT">Add his video for this run</span></label><span class="vnudge" id="vnudge" hidden><button type="button" data-n="-0.1" aria-label="Video 0.1 seconds earlier">−0.1s</button><button type="button" data-n="0.1" aria-label="Video 0.1 seconds later">+0.1s</button><button type="button" id="vclear">Remove</button></span><p class="lab vstat" id="vstat"></p></div>
   <div class="legend"><span><b style="background:var(--run)"></b>This run</span><span><b style="background:var(--best)"></b><span id="cmpname">Ghost</span></span></div>
  </div>
  <div class="card charts">
@@ -338,26 +345,71 @@ function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,p
  $('where').textContent=whereAt(pos*DS);
  ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}});vsync()}
 // ---- onboard video: kept in step with the replay by distance, so it follows any run
-const V=$('vid');let vidOK=false;
+const V=$('vid'),BUILTIN=V.getAttribute('src'),POSTER=V.getAttribute('poster');let vidOK=false,cur=null;
+const OWN={}; // his own videos, by run name: {url,off,score,file}
 V.addEventListener('loadedmetadata',()=>{vidOK=true;$('vidBox').hidden=false;$('replay').classList.add('hasvid');vsync()});
-const vT=x=>{const i=Math.min(N-2,Math.floor(x));return ONBOARD.T[i]+(ONBOARD.T[i+1]-ONBOARD.T[i])*(x-i)+VID_OFF};
+V.addEventListener('error',()=>{vidOK=false;if(!cur){$('vidBox').hidden=true;$('replay').classList.remove('hasvid')}});
+// the built-in onboard clip follows any run by distance; his own video for a run follows that run's clock
+const vT=x=>{if(cur)return timeAt(RUNS[sel],x)+cur.off;const i=Math.min(N-2,Math.floor(x));return ONBOARD.T[i]+(ONBOARD.T[i+1]-ONBOARD.T[i])*(x-i)+VID_OFF};
+const vRate=()=>{if(cur)return rate;const r=RUNS[sel],i=Math.min(N-12,Math.floor(pos));return Math.max(.25,Math.min(4,rate*(ONBOARD.T[i+10]-ONBOARD.T[i])/(r.t[i+10]-r.t[i]||1)))};
 function sndUI(){$('vsnd').textContent=V.muted?'Sound off':'Sound on';$('vsnd').setAttribute('aria-pressed',!V.muted)}
 $('vsnd').addEventListener('click',()=>{V.muted=!V.muted;sndUI();if(playing&&V.paused)V.play().catch(()=>{})});
 function vsync(){if(!vidOK)return;const tgt=vT(pos);
- if(playing){const r=RUNS[sel],i=Math.min(N-12,Math.floor(pos)),pr=Math.max(.25,Math.min(4,rate*(ONBOARD.T[i+10]-ONBOARD.T[i])/(r.t[i+10]-r.t[i]||1)));
-  if(Math.abs(V.playbackRate-pr)>.03)V.playbackRate=pr;if(Math.abs(V.currentTime-tgt)>.3)V.currentTime=tgt;if(V.paused)V.play().catch(()=>{})}
- else{if(!V.paused)V.pause();if(Math.abs(V.currentTime-tgt)>.04)V.currentTime=tgt}}
+ if(playing){const pr=vRate();if(Math.abs(V.playbackRate-pr)>.03)V.playbackRate=pr;if(Math.abs(V.currentTime-tgt)>.3)V.currentTime=Math.max(0,tgt);if(V.paused)V.play().catch(()=>{})}
+ else{if(!V.paused)V.pause();if(Math.abs(V.currentTime-tgt)>.04)V.currentTime=Math.max(0,tgt)}}
+function vUI(msg){const o=cur;$('vaddT').textContent=o?'Use a different video':'Add his video for this run';$('vnudge').hidden=!o;
+ $('vcap').textContent=o?'His video for this run':"Andrew's onboard · follows the replay";
+ $('vstat').textContent=msg!==undefined?msg:o?`Matched by engine sound: he crosses the line ${o.off.toFixed(1)}s into the video${o.score<.6?'. Not a confident match, so nudge it if it looks out':''}.`:''}
+function pickVideo(){cur=OWN[RUNS[sel].name]||null;const want=cur?cur.url:BUILTIN;
+ if(V.getAttribute('src')!==want){vidOK=false;if(cur)V.removeAttribute('poster');else V.setAttribute('poster',POSTER);V.src=want;V.load()}
+ vUI()}
+// ---- matching his video to the run by engine sound. A four-cylinder's firing note in Hz is rpm/30.
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function revsFromSound(x,sr){const n=2048,hop=Math.round(sr/20),lo=Math.floor(140*n/sr),hi=Math.ceil(400*n/sr),win=new Float32Array(n).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/n)),out=[];
+ const re=new Float32Array(n),im=new Float32Array(n);
+ for(let s0=0;s0+n<=x.length;s0+=hop){for(let i=0;i<n;i++){re[i]=x[s0+i]*win[i];im[i]=0}fft(re,im);
+  let bk=lo,bm=0;for(let k=lo;k<=hi;k++){const m=re[k]*re[k]+im[k]*im[k];if(m>bm){bm=m;bk=k}}out.push(bk*sr/n*30)}
+ return out.map((_,i,a)=>{const w=a.slice(Math.max(0,i-3),i+4).sort((p,q)=>p-q);return w[w.length>>1]})} // 20 per second, median-smoothed
+function runRevs20(r){const o=[];for(let t=0;t<=r.time;t+=.05){const x=idxAt(r,t),i=Math.min(N-2,Math.floor(x));o.push(r.rpm[i]+(r.rpm[i+1]-r.rpm[i])*(x-i))}return o}
+function bestOffset(v,ref){const L0=ref.length;let best={off:0,score:-2};
+ for(let o=-Math.round(L0*.25);o<=v.length-Math.round(L0*.6);o++){let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;
+  for(let k=Math.max(0,-o);k<L0&&o+k<v.length;k++){const a=v[o+k],b=ref[k];n++;sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b}
+  if(n<L0*.6)continue;const c=(sab-sa*sb/n)/Math.sqrt(Math.max(1e-9,(saa-sa*sa/n)*(sbb-sb*sb/n)));if(c>best.score)best={off:o/20,score:c}}
+ return best}
+async function soundOf(file){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),buf=await file.arrayBuffer();
+ const ab=await new Promise((ok,no)=>{const p=ac.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});if(ac.close)ac.close();
+ const sr=8000,oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.ceil(ab.duration*sr),sr),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();
+ const out=await new Promise((ok,no)=>{oc.oncomplete=e=>ok(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(ok,no)});return out.getChannelData(0)}
+async function addVideo(file,run){const box=$('vfile').closest('.vadd');box.classList.add('busy');
+ vUI(`Listening to the engine in ${file.name}…`);
+ try{const x=await soundOf(file);vUI('Matching it to the run…');await new Promise(r=>setTimeout(r,30));
+  const m=bestOffset(revsFromSound(x,8000),runRevs20(run));
+  if(OWN[run.name])URL.revokeObjectURL(OWN[run.name].url);
+  OWN[run.name]={url:URL.createObjectURL(file),off:m.off,score:m.score,file};vstore(run.name);
+  if(RUNS[sel]===run){stop();pos=0;pickVideo();update()}}
+ catch(e){vUI(file.size>700e6?"That video's too big for this phone to listen to. Try a shorter clip, or add it on the laptop.":"Couldn't read the sound from that video. Try the original file from the GoPro.")}
+ box.classList.remove('busy');$('vfile').value=''}
+$('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)addVideo(f,RUNS[sel])});
+$('vnudge').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
+ if(b.id==='vclear'){URL.revokeObjectURL(cur.url);delete OWN[RUNS[sel].name];vstore(RUNS[sel].name);pickVideo();update();return}
+ cur.off=Math.round((cur.off+(+b.dataset.n))*100)/100;vstore(RUNS[sel].name);vUI();vsync()});
+// keep his videos on this phone or laptop (IndexedDB), so they're still there next time
+let vdb=null;try{const rq=indexedDB.open('martini',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('videos');
+ rq.onsuccess=()=>{vdb=rq.result;const g=vdb.transaction('videos').objectStore('videos').openCursor();
+  g.onsuccess=()=>{const c=g.result;if(!c){pickVideo();update();return}const v=c.value;OWN[c.key]={url:URL.createObjectURL(v.file),off:v.off,score:v.score,file:v.file};c.continue()}}}catch(e){}
+function vstore(name){if(!vdb)return;try{const st=vdb.transaction('videos','readwrite').objectStore('videos'),o=OWN[name];if(o)st.put({file:o.file,off:o.off,score:o.score},name);else st.delete(name)}catch(e){}}
 function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
 function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate})}
 function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay();
- if(vidOK){V.currentTime=vT(pos);V.playbackRate=rate;V.play().catch(()=>{V.muted=true;sndUI();V.play().catch(()=>{})})}}
+ if(vidOK){V.currentTime=Math.max(0,vT(pos));V.playbackRate=vRate();V.play().catch(()=>{V.muted=true;sndUI();V.play().catch(()=>{})})}}
 function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);if(vidOK)V.pause();$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
 $('play').addEventListener('click',()=>playing?stop():play());
 $('scrub').addEventListener('input',e=>{stop();pos=+e.target.value;update()});
 $('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now();piReplay()}});
 [...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
 addEventListener('hashchange',stop);
-function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
+function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;pickVideo();
  $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=r.video?'Wiscombe Park · from his GoPro (times measured off the video)':'Wiscombe Park 2025 · Class E2';
  $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' · '+fmt(c.time)+'s';
  const shifts=r.gear.reduce((n,g,i)=>n+(i&&g>r.gear[i-1]?1:0),0);

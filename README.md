@@ -39,6 +39,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 |---|---|
 | **Replays** | Play any run in real time (or ½× / 2×). Speed, gear, RPM, throttle and the gap to the ghost update as it goes, and a tip for that part of the hill appears underneath. |
 | **Onboard video** | Andrew's GoPro clip sits above the map and stays in step with whichever run is playing, matched by distance up the hill. Scrub and it follows. Sound is off until you tap it. |
+| **His own video** | After a run, Andrew taps **Add his video for this run** and picks the GoPro clip. Martini listens to the engine, matches the revs to the run and lines the video up by itself. It stays on that phone or laptop and is never uploaded. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
 | **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
 | **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay** on the phone. |
@@ -58,6 +59,17 @@ Andrew's GoPro run gave us the real shape of a run up Wiscombe:
 - **His car already has a gear indicator and a shift light** on the nose (and a row of LEDs on the wheel). If that unit reads the ECU's CAN broadcast, the 9A4 is already sending gear and revs, and the Pi can simply listen on the same wires.
 
 These figures are worked out from video and sound, so treat them as a good guide rather than logged data.
+
+### Adding his video after a run
+
+1. Copy the clip from the GoPro to the phone (the GoPro Quik app) or the laptop.
+2. In **Runs**, pick the run, then tap **Add his video for this run** and choose the clip.
+3. Martini listens to the engine note (revs ÷ 30 gives the note in Hz), works out the revs through the clip, and slides it along the run's revs until they line up. It takes a few seconds, and tells you where he crosses the line in the video.
+4. Press play: the video now runs with the replay. If it's a fraction out, use **−0.1s / +0.1s**.
+
+Everything happens in the browser: the Pi Zero is far too small for video, and nothing gets uploaded. The video is kept on that phone or laptop for next time (**Remove** takes it off). A long 4K clip can be too big for a phone to listen to; a shorter clip or the laptop is fine. Tested on his Wiscombe clip: it found the start within 0.2 s, on the full 75 MB original and on the cut-down copy.
+
+Once the Pi is logging from the car, the match will be against his real revs for that run. Later the page could also read the GPS that GoPro hides inside its original files, as a second way to line things up.
 
 ---
 
