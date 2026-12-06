@@ -81,7 +81,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
  <span class="conn"><i></i>Linked to CF04</span>
 </header>
 <main>
-<p class="demo">Prototype running on made-up demo data, not real runs or readings.</p>
+<p class="demo">Prototype. Run times and splits are Andrew's real Wiscombe 2025 timings; the speed, RPM and throttle traces in between are simulated to fit them until the Pi is logging from the car.</p>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
@@ -142,7 +142,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .rp-two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:2px 0 4px}.rp-two b{display:block;font-size:40px;line-height:1}
 .rp-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rp-row b{font-size:20px}
 .rp-nums .bar{margin:0 0 4px}
-.where{margin-top:4px;font-size:13px;font-weight:600;color:var(--indigo);min-height:18px}
+.where{margin-top:6px;font-size:13px;line-height:1.3;font-weight:600;color:var(--indigo);min-height:34px}
 .rp-ctl{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
 .rp-ctl input{flex:1}.rp-ctl .num{min-width:46px;text-align:right}
 .playbtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--indigo);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -170,6 +170,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 </style>
 <section class="view" id="v-runs" aria-label="Runs">
  <div class="runs" id="rlist"></div>
+ <p class="lab" id="ideal" style="margin:8px 2px 0"></p>
  <div class="head2"><div><span class="lab" id="rsub">Selected run</span><h2 id="rtitle">Run</h2></div>
   <label class="lab">Ghost <select id="cmp"></select></label></div>
  <div class="rgrid">
@@ -196,7 +197,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   <div class="lab">Throttle</div><div class="fig sm"><svg id="ct" role="img" aria-label="Throttle against distance"></svg></div>
  </div>
  </div>
- <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div></div>
+ <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div><p class="lab" style="margin:10px 0 0">Times and splits are from the official timing. * Worked out from the simulated trace, so only a guide.</p></div>
  <p><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
 </section>
 
@@ -235,7 +236,7 @@ const S={s1:9000,s2:10800,w1:105,w2:70,w3:12,units:'mph'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cf04')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cf04',JSON.stringify(S))}catch(e){}};
 const KM=[4.2,5.6,6.9,8,9,9.8];
-const CORNERS=[{d:65,v:28,name:'Wis',s:'Wis'},{d:165,v:70,name:'The Esses',s:'Esses'},{d:315,v:48,name:'The Gate',s:'Gate'},{d:405,v:42,name:'The Esses',s:'Esses'},{d:595,v:20,name:'Sawbench',s:'Sawbench'},{d:880,v:42,name:'Martini',s:'Martini'}];
+const CORNERS=[{d:65,v:28,name:'Wis',s:'Wis'},{d:165,v:70},{d:230,v:66,name:"Bunny's",s:"Bunny's"},{d:315,v:48,name:'The Gate',s:'Gate'},{d:405,v:42,name:'The Esses',s:'Esses'},{d:595,v:20,name:'Sawbench',s:'Sawbench'},{d:880,v:42,name:'Martini',s:'Martini'}];
 const N=184,DS=5,LEN=915;
 function sim(f){
  const L=new Array(N).fill(47);CORNERS.forEach((c,k)=>{L[c.d/DS]=c.v*0.447*f.cs[k%f.cs.length]});
@@ -248,16 +249,23 @@ function sim(f){
   const nx=i<N-1?v[i+1]:v[i];thr[i]=nx>v[i]+0.05?100:(nx<v[i]-0.05?0:45)}
  thr[0]=100;return{t,mph,rpm,gear,thr,time:t[N-1]};
 }
+// Andrew's real timings, Wiscombe Park 2025 (Class E2). Launch, Split 1 and finish are real;
+// the speed/RPM/throttle traces between them are simulated and stretched to fit those times.
+const LAUNCH_I=4,SPLIT_I=82; // launch beam ~20 m (64 ft); Split 1 assumed ~410 m
+function fit(r,T){const k=[[0,0],[LAUNCH_I,T[0]],[SPLIT_I,T[1]],[N-1,T[2]]],t=r.t.slice(),mph=r.mph.slice();
+ for(let s=0;s<3;s++){const[a,Ta]=k[s],[b,Tb]=k[s+1],o=r.t[b]-r.t[a],sc=(Tb-Ta)/o;
+  for(let i=a;i<=b;i++){t[i]=Ta+(r.t[i]-r.t[a])*sc;if(i>a||s===0)mph[i]=r.mph[i]/sc}}
+ let g=0;const gear=[],rpm=[];for(let i=0;i<N;i++){const m=mph[i];while(g<5&&m/KM[g]*1000>10800)g++;while(g>0&&m/KM[g]*1000<6200)g--;gear[i]=g+1;rpm[i]=Math.max(4200,Math.round(m/KM[g]*1000))}
+ return Object.assign(r,{t,mph,gear,rpm,time:T[2],launch:T[0],split:T[1]})}
 const RUNS=[
- {name:'Practice 1',day:'Saturday',f:{acc:.9,cs:[.88,.9,.9,.89]}},
- {name:'Practice 2',day:'Saturday',f:{acc:.95,cs:[.95,.96,.94,.95]}},
- {name:'Timed run 1',day:'Saturday',f:{acc:.98,cs:[1,.95,.99,.98]}},
- {name:'Timed run 2',day:'Saturday',f:{acc:.99,cs:[.98,1.04,1,1]}},
- {name:'Practice 1',day:'Sunday',f:{acc:.97,cs:[.97,.98,.96,.97]}},
- {name:'Timed run 1',day:'Sunday',f:{acc:1,cs:[1.02,1.01,1.02,1.01]}}
-].map(r=>Object.assign(r,sim(r.f)));
+ {name:'Practice 1',day:'Practice',T:[2.68,18.55,37.92],f:{acc:.94,cs:[.94,.95,.96,.94]}},
+ {name:'Practice 2',day:'Practice',T:[1.93,18.01,37.79],f:{acc:.97,cs:[.97,.96,.95,.97]}},
+ {name:'Timed run 1',day:'Event',T:[2.39,18.06,37.25],f:{acc:.98,cs:[1,.98,.99,.99]}},
+ {name:'Timed run 2',day:'Event',T:[2.42,17.90,36.95],f:{acc:1,cs:[1.01,1,1.01,1]}}
+].map(r=>fit(Object.assign(r,sim(r.f)),r.T));
 const bestI=RUNS.reduce((b,r,i)=>r.time<RUNS[b].time?i:b,0);
-let sel=3,cmpI=bestI;
+const SEC=[Math.min(...RUNS.map(r=>r.launch)),Math.min(...RUNS.map(r=>r.split-r.launch)),Math.min(...RUNS.map(r=>r.time-r.split))],IDEAL=SEC[0]+SEC[1]+SEC[2];
+let sel=2,cmpI=bestI;
 const spd=m=>S.units==='mph'?m:m*1.609,uu=()=>S.units==='mph'?'mph':'km/h';
 const fmt=t=>t.toFixed(2);
 
@@ -268,8 +276,8 @@ function views(){const v=(location.hash||'#live').slice(1);const ok=['live','run
 addEventListener('hashchange',views);
 
 function list(){
- $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><span class="lab">${r.day}</span><br><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}</span><span class="lab num">${Math.round(spd(Math.max(...r.mph)))} ${uu()}</span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
- $('cmp').innerHTML=RUNS.map((r,i)=>`<option value="${i}" ${i===cmpI?'selected':''}>${r.day.slice(0,3)} · ${r.name}${i===bestI?' (best)':''}</option>`).join('');
+ $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}<br><span class="lab num">Launch ${r.launch.toFixed(2)} · Split ${r.split.toFixed(2)}</span></span><span></span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
+ $('cmp').innerHTML=RUNS.map((r,i)=>`<option value="${i}" ${i===cmpI?'selected':''}>${r.name} · ${fmt(r.time)}${i===bestI?' (best)':''}</option>`).join('');
 }
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();sel=+b.dataset.i;list();detail();
  if(b.classList.contains('play')){pos=0;update();if(innerWidth<900)$('replay').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(play,innerWidth<900?450:50)}});
@@ -280,6 +288,7 @@ function chart(svg,series,o){
  const X=i=>pl+i/(N-1)*w,Y=v=>pt+h-(v-o.min)/(o.max-o.min)*h;
  let s='';(o.ticks||[]).forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${o.tf?o.tf(v):v}</text>`});
  if(o.bands)o.bands.forEach(b=>{s+=`<rect x="${X(b.a)}" y="${pt}" width="${Math.max(0,X(b.b)-X(b.a))}" height="${h}" fill="var(--track)" opacity="${b.g%2?1:0}"/>`;if(X(b.b)-X(b.a)>16)s+=`<text x="${(X(b.a)+X(b.b))/2}" y="${pt+12}" text-anchor="middle" font-size="11" fill="var(--muted)">${b.g}</text>`});
+ s+=`<line x1="${X(SPLIT_I)}" x2="${X(SPLIT_I)}" y1="${pt}" y2="${pt+h}" stroke="var(--amber)" stroke-dasharray="3 3" opacity=".7"/>${o.lab?`<text x="${X(SPLIT_I)-3}" y="${pt+12}" text-anchor="end" font-size="11" fill="var(--amber)">Split 1</text>`:''}`;
  CORNERS.filter(c=>c.name).forEach((c,j)=>{s+=`<line x1="${X(c.d/DS)}" x2="${X(c.d/DS)}" y1="${pt}" y2="${pt+h}" stroke="var(--line)" stroke-dasharray="2 3"/>${o.lab?`<text x="${X(c.d/DS)+3}" y="${pt+h-6-(j%2)*14}" font-size="11" fill="var(--muted)">${W<480?c.s:c.name}</text>`:''}`});
  [0,300,600,915].forEach(d=>{s+=`<text x="${X(d/DS)}" y="${H-3}" text-anchor="${d?d===915?'end':'middle':'start'}" font-size="11" fill="var(--muted)">${d} m</text>`});
  series.forEach(se=>{const p=se.d.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(Math.max(o.min,Math.min(o.max,v))).toFixed(1)}`).join('');s+=`<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w||2.2}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`});
@@ -300,9 +309,8 @@ function drawAll(){
 let pos=0,playing=false,rate=1,raf=0,startAt=0,e0=0;
 const timeAt=(run,x)=>{const i=Math.min(N-2,Math.floor(x));return run.t[i]+(run.t[i+1]-run.t[i])*(x-i)};
 const idxAt=(run,tt)=>{if(tt<=0)return 0;if(tt>=run.time)return N-1;let lo=0,hi=N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(run.t[m]<=tt)lo=m;else hi=m}return lo+(tt-run.t[lo])/(run.t[hi]-run.t[lo])};
-function whereAt(dist){if(dist>=LEN-2)return 'Finish';const named=CORNERS.filter(c=>c.name);
- for(const c of named)if(Math.abs(dist-c.d)<=25)return 'Through '+c.name;
- const nx=named.find(c=>c.d>dist);return dist<20?'Off the line':nx?'Towards '+nx.name:'Up to the finish'}
+const NOTES=[[0,20,'On the line: car pointing dead straight'],[20,75,'Wis: a dab right, then smoothly left'],[75,120,'Exit mid-road, clear of the right-hand bank'],[120,205,'Wis Straight: up through the gears'],[205,255,"Bunny's: barrier on the left"],[255,300,'Straighten out the left kink'],[300,335,'The Gate: hold well left on the way in'],[335,400,'Carry the speed into the bottom of the Esses'],[400,500,'The Esses: stay in third and keep it flowing'],[500,560,'Smooth over the last hump, then down to Sawbench'],[560,625,'Sawbench: wide on the left, cut across late'],[625,850,'Castle Straight: power on, watch for wheelspin'],[850,895,'Martini: stay right and turn in late'],[895,914,'Easy on the power to the line']];
+function whereAt(dist){if(dist>=LEN-1)return 'Finish';const n=NOTES.find(x=>dist>=x[0]&&dist<x[1]);return n?n[2]:''}
 function mapAt(el,x){const mp=$('mTrail'),tl=mp.getTotalLength?mp.getTotalLength():0;if(!tl)return;const q=mp.getPointAtLength(x/(N-1)*tl);el.setAttribute('cx',q.x);el.setAttribute('cy',q.y)}
 function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,pos),gi=idxAt(c,el),dx=el-timeAt(c,pos);
  $('scrub').value=pos;$('sd').textContent=Math.round(pos*DS)+' m';
@@ -321,11 +329,12 @@ $('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 [...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
 addEventListener('hashchange',stop);
 function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;
- $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=`${r.day} · Wiscombe Park, 915 m`;
- $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' ('+c.day.slice(0,3)+')';
+ $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=`Wiscombe Park 2025 · Class E2`;
+ $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' · '+fmt(c.time)+'s';
  const shifts=r.gear.reduce((n,g,i)=>n+(i&&g>r.gear[i-1]?1:0),0);
  const hp=Math.round(spd(r.mph[595/DS])),mt=Math.round(spd(r.mph[880/DS]));
- const st=[['Run time',fmt(r.time),'s'],['Gap to comparison',(dt>0?'+':'')+dt.toFixed(2),'s'],['Peak speed',Math.round(spd(Math.max(...r.mph))),uu()],['Peak RPM',Math.max(...r.rpm).toLocaleString(),''],['Sawbench minimum',hp,uu()],['Martini minimum',mt,uu()]];
+ const sg=(a,b)=>(a-b>0?'+':'')+(a-b).toFixed(2);
+ const st=[['Run time',fmt(r.time),'s'],['Gap to ghost',sg(r.time,c.time),'s'],['Launch',r.launch.toFixed(2),'s'],['Split 1',r.split.toFixed(2),'s'],['Split 1 to finish',(r.time-r.split).toFixed(2),'s'],['Launch vs ghost',sg(r.launch,c.launch),'s'],['Sawbench minimum*',hp,uu()],['Martini minimum*',mt,uu()]];
  $('rstats').innerHTML=st.map(s=>`<div class="stat"><span class="lab">${s[0]}</span><b class="num">${s[1]}<small>${s[2]}</small></b></div>`).join('');
  drawAll()}
 $('copy').addEventListener('click',()=>{const r=RUNS[sel];const csv='distance_m,time_s,speed_mph,rpm,gear,throttle\n'+r.t.map((t,i)=>[i*DS,t.toFixed(3),r.mph[i].toFixed(1),r.rpm[i],r.gear[i],r.thr[i]].join(',')).join('\n');
@@ -382,6 +391,7 @@ function intro(){const sp=$('splash');spT.forEach(clearTimeout);spT=[];
 $('splash').addEventListener('click',()=>{spT.forEach(clearTimeout);$('splash').classList.add('out');setTimeout(()=>{$('splash').style.display='none'},600)});
 $('mark').addEventListener('click',intro);
 setup();list();detail();views();intro();
+$('ideal').innerHTML=`Best possible from his best sections: <b class="num" style="color:var(--ink)">${IDEAL.toFixed(2)}s</b> (launch ${SEC[0].toFixed(2)} + to Split 1 ${SEC[1].toFixed(2)} + to the finish ${SEC[2].toFixed(2)}), ${(RUNS[bestI].time-IDEAL).toFixed(2)}s quicker than his best.`;
 }
 </script>
 </body>
