@@ -48,7 +48,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 @media (prefers-reduced-motion:no-preference){.view.on>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.view.on>*:nth-child(2){animation-delay:.06s}.view.on>*:nth-child(3){animation-delay:.12s}.view.on>*:nth-child(4){animation-delay:.18s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
 </style>
 <header>
- <div class="who"><svg viewBox="0 0 300 100" aria-hidden="true" id="carmark"></svg><span>Andrew Forsyth · OMS CF04 · Hayabusa 1400</span></div>
+ <div class="who"><svg viewBox="70 150 1090 360" aria-hidden="true" id="carmark"></svg><span>Andrew Forsyth · OMS CF04 · Hayabusa 1400</span></div>
  <h1>Paddock</h1>
  <svg class="motif" viewBox="-4 -4 108 94" aria-hidden="true"><g stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"><path d="M50 1 C63 17 68 33 68 46 C68 59 59 68 50 68 C41 68 32 59 32 46 C32 33 37 17 50 1 Z" fill="#E53935"/><path d="M42 70 C44 75 47 80 50 85 C53 80 56 75 58 70 C55 72 45 72 42 70 Z" fill="#E53935"/><path d="M50 58 C38 42 20 30 2 33 C12 44 20 62 35 71 C42 75 50 73 50 73 Z" fill="#29A3D9"/><path d="M50 58 C62 42 80 30 98 33 C88 44 80 62 65 71 C58 75 50 73 50 73 Z" fill="#29A3D9"/></g></svg>
  <span class="conn"><i></i>Car linked</span>
@@ -77,18 +77,15 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .carcard{padding:14px 18px 12px}
 .carcard svg{display:block;width:100%;height:auto;max-height:200px;overflow:visible}
 .carcard .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}
-.car path,.car circle{stroke:currentColor}
-.car .wh{fill:var(--card)}
-.car .no{fill:var(--green);font:700 11px "Nunito Sans",sans-serif}
+.car path,.car circle,.car ellipse{stroke:currentColor}
 :root{--green:#1E5B45}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--green:#5FB38C}}:root[data-theme=dark]{--green:#5FB38C}
 @media (prefers-reduced-motion:no-preference){
- .draw path,.draw circle{stroke-dasharray:1;stroke-dashoffset:1;animation:ink 1.4s cubic-bezier(.4,0,.2,1) forwards,solid .8s ease-out 1.5s forwards;color:var(--muted)}
- .draw .no{opacity:0;animation:fadein .6s ease-out 1.6s forwards}
+ .draw path,.draw circle,.draw ellipse{stroke-dasharray:1;stroke-dashoffset:1;animation:ink 1.4s cubic-bezier(.4,0,.2,1) forwards,solid .8s ease-out 1.5s forwards;color:var(--muted)}
  @keyframes ink{to{stroke-dashoffset:0}}@keyframes solid{to{color:var(--ink)}}@keyframes fadein{to{opacity:1}}}
 </style>
- <div class="card carcard"><svg viewBox="0 6 300 88" class="car draw" id="carbig" role="img" aria-label="Line drawing of Andrew's OMS CF04, number 24"></svg>
-  <div class="cap"><span>OMS CF04 · #24</span><span>Suzuki Hayabusa 1400 · MBE 9A4</span></div></div>
+ <div class="card carcard"><svg viewBox="70 150 1090 360" class="car draw" id="carbig" role="img" aria-label="Line drawing of Andrew's OMS CF04"></svg>
+  <div class="cap"><span>OMS CF04</span><span>Suzuki Hayabusa 1400 · MBE 9A4</span></div></div>
  <div class="card">
   <div class="hero">
    <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" stroke="var(--track)" stroke-dasharray="396 528"/><circle id="garc" class="arc" cx="100" cy="100" r="84" stroke="var(--warn)" stroke-dasharray="0 528"/></svg>
@@ -280,11 +277,26 @@ $('units').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 const navEl=document.querySelector('nav'),head=document.querySelector('header'),conn=document.querySelector('.conn'),wide=matchMedia('(min-width:900px)');
 const place=()=>{if(wide.matches)head.insertBefore(navEl,conn);else document.body.insertBefore(navEl,document.querySelector('script'))};place();wide.addEventListener('change',place);
-const CAR=(big)=>{const P=['M14 86 H82 M16 79 V86 M60 80 H82','M20 76 C34 66 66 58 100 55 L128 51','M22 78 C40 76 52 75 56 75','M128 51 C136 49 154 49 162 50','M162 50 L166 25 H173 L178 50','M178 50 C190 51 202 54 210 60 L214 66','M112 62 C116 59 124 58 132 58 H200 V78 H112 C108 74 108 66 112 62 Z','M94 76 H112 M200 76 H210','M140 47 C140 38 156 38 156 47 Z','M86 63 L76 68 M90 70 L78 72','M210 64 L218 66 M210 72 L218 71','M214 31 H262 M216 35 H260','M240 31 L246 25 H262 L266 58 L250 62','M226 35 L228 52 M234 35 L236 52'];
- const sw=big?1.7:3.2,d=i=>big?` style="animation-delay:${(i*0.07).toFixed(2)}s,${(1.5+i*0.02).toFixed(2)}s"`:'';
- let s=`<g fill="none" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">`+P.map((q,i)=>`<path pathLength="1" d="${q}"${d(i)}/>`).join('');
- s+=[[70,73,15],[70,73,7],[230,69,19],[230,69,9]].map((c,i)=>`<circle pathLength="1" class="${i%2?'':'wh'}" cx="${c[0]}" cy="${c[1]}" r="${c[2]}"${d(P.length+i)}/>`).join('')+'</g>';
- if(big)s+='<text class="no" x="250" y="46">24</text>';return s};
+const CAR=(big)=>{
+ const P=['M848 290 C850 264 880 258 898 278','M182 428 C182 390 204 356 238 348','M190 472 C196 494 230 502 262 500 C280 498 292 492 296 484',
+  'M840 246 L1090 250 M850 276 L1090 278 M840 246 L850 276','M930 280 L952 398 M958 280 L978 398',
+  'M86 428 H382 M84 430 L80 470 H382 M120 450 H382','M382 424 H470 V480 H382 Z',
+  'M216 402 C206 384 226 368 262 360 C330 346 430 320 520 304 L590 296','M216 402 C222 414 248 420 300 419 L478 410',
+  'M590 296 C660 290 720 294 784 302 C830 312 868 324 892 342','M740 292 C760 294 776 298 784 302',
+  'M676 470 V384 C676 354 696 342 726 342 H872 V470','M632 470 H948',
+  'M878 350 C900 362 914 382 920 404 M884 430 L930 420','M904 368 L1010 398 M904 424 L1010 420',
+  'M452 344 L585 402 M438 396 L585 424 M440 412 L522 400',
+  'M652 296 L662 198 C665 180 690 174 700 187 L780 302 M666 296 L674 204 C677 192 688 190 694 198 L764 300','M686 176 V162',
+  'M1090 236 H1137 V346 L1116 446 H1098 L1104 346 H1090 Z'];
+ const fill=big?'var(--card)':'var(--bg)',sw=big?5:22;let k=0;
+ const dl=()=>{const i=k++;return big?` style="animation-delay:${(i*0.06).toFixed(2)}s,${(1.5+i*0.015).toFixed(2)}s"`:''};
+ let s=`<g fill="none" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">`+P.map(q=>`<path pathLength="1" d="${q}"${dl()}/>`).join('');
+ s+=`<path pathLength="1" fill="${fill}" d="M637 220 C660 220 679 239 679 262 C679 280 668 296 652 302 L612 302 C601 294 595 279 595 262 C595 239 614 220 637 220 Z"${dl()}/>`;
+ if(big)s+=`<path pathLength="1" d="M597 258 C612 248 648 247 676 256 L677 282 C648 290 612 288 599 280"${dl()}/>`;
+ [[558,420,74,84],[1012,408,72,84]].forEach(([cx,cy,rx,ry])=>{const f=cx+18;
+  s+=`<ellipse pathLength="1" fill="${fill}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"${dl()}/><ellipse pathLength="1" fill="${fill}" cx="${f}" cy="${cy}" rx="${rx-16}" ry="${ry-3}"${dl()}/>`;
+  if(big)s+=`<ellipse pathLength="1" cx="${f+8}" cy="${cy-2}" rx="${rx-34}" ry="${ry-30}"${dl()}/><circle pathLength="1" cx="${f+8}" cy="${cy-2}" r="7"${dl()}/>`});
+ return s+'</g>'};
 document.getElementById('carmark').innerHTML=CAR(false);document.getElementById('carbig').innerHTML=CAR(true);
 document.getElementById('carmark').classList.add('car');
 setup();list();detail();views();
