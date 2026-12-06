@@ -137,6 +137,8 @@ git clone https://github.com/davidjforsyth/cf04-paddock ~/martini
 python3 ~/martini/pi/martini_pi.py            # lights sweep, then open http://RaspberryPiZero2.local:8080
 ```
 
+Already running the Inky dashboard on that Zero 2? `sudo bash ~/martini/pi/switch-to-martini.sh` mothballs it (nothing deleted) and starts Martini on boot; `switch-to-inky.sh` puts it back.
+
 Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a relative's) is in **[pi/README.md](pi/README.md)**.
 
 ---
@@ -150,6 +152,7 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | [`pi/setup-connectivity.sh`](pi/setup-connectivity.sh) | Adds the Martini hotspot and the USB-cable network |
 | [`pi/add-wifi.sh`](pi/add-wifi.sh) | Saves another Wi-Fi network ahead of time |
 | [`pi/martini.service`](pi/martini.service) | Starts Martini when the Pi boots |
+| [`pi/switch-to-martini.sh`](pi/switch-to-martini.sh), [`pi/switch-to-inky.sh`](pi/switch-to-inky.sh) | Swap the Zero 2 between Martini and the Inky dashboard without losing either |
 | [`docs/`](docs/) | The pictures in this README |
 
 ## Next steps

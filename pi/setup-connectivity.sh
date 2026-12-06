@@ -13,14 +13,14 @@ set -euo pipefail
 PASS="${1:-}"
 SSID="${MARTINI_SSID:-Martini-CF04}"
 if [[ $EUID -ne 0 ]]; then echo "Run with sudo."; exit 1; fi
-if [[ ${#PASS} -lt 8 ]]; then echo "Give a hotspot password of at least 8 characters:  sudo bash $0 \"password\""; exit 1; fi
+if [[ ${#PASS} -lt 8 ]] && command -v nmcli >/dev/null && systemctl is-active --quiet NetworkManager; then echo "Give a hotspot password of at least 8 characters:  sudo bash $0 \"password\""; exit 1; fi
 
 CFG=/boot/firmware/config.txt; CMD=/boot/firmware/cmdline.txt
 [[ -f $CFG ]] || CFG=/boot/config.txt
 [[ -f $CMD ]] || CMD=/boot/cmdline.txt
 
 echo "• Packages"
-apt-get install -y dnsmasq-base >/dev/null
+if command -v nmcli >/dev/null && systemctl is-active --quiet NetworkManager; then apt-get install -y dnsmasq-base >/dev/null; fi
 
 echo "• USB network on the data port"
 # dwc2 lets the Zero's data port act as a device; g_ether makes it a USB network adapter
@@ -34,6 +34,25 @@ if ! grep -q 'modules-load=dwc2,g_ether' "$CMD"; then
 fi
 # keep the same made-up MAC addresses each boot so phones and laptops remember the network
 echo 'options g_ether host_addr=02:4d:61:72:74:31 dev_addr=02:4d:61:72:74:32' > /etc/modprobe.d/martini-g_ether.conf
+if ! { command -v nmcli >/dev/null && systemctl is-active --quiet NetworkManager; }; then
+  # Raspberry Pi OS Legacy (Bullseye): dhcpcd gives usb0 a fixed address, dnsmasq hands out addresses on it
+  echo "  (Legacy Pi OS: using dhcpcd and dnsmasq)"
+  apt-get install -y dnsmasq >/dev/null
+  if ! grep -q 'interface usb0' /etc/dhcpcd.conf; then
+    cp /etc/dhcpcd.conf /etc/dhcpcd.conf.martini-backup
+    printf '\n# Martini: USB cable network\ninterface usb0\nstatic ip_address=10.55.0.1/24\nnohook wpa_supplicant\n' >> /etc/dhcpcd.conf
+  fi
+  # no gateway or DNS offered, so a phone keeps using its own mobile data for the internet
+  printf 'interface=usb0\nbind-interfaces\nexcept-interface=lo\nport=0\ndhcp-range=10.55.0.10,10.55.0.50,255.255.255.0,12h\ndhcp-option=3\ndhcp-option=6\n' > /etc/dnsmasq.d/martini-usb.conf
+  systemctl enable dnsmasq >/dev/null 2>&1 || true
+  echo
+  echo "Done (USB cable). Reboot with:  sudo reboot"
+  echo "  USB cable  : data port to phone/laptop, then http://10.55.0.1:8080"
+  echo "  Hotspot    : not set up on Legacy Pi OS. Easiest instead: save your iPhone's Personal Hotspot with"
+  echo "               sudo bash $(dirname "$0")/add-wifi.sh \"iPhone name\" \"hotspot password\""
+  echo "               then turn Personal Hotspot on and open http://$(hostname).local:8080 on that iPhone."
+  exit 0
+fi
 nmcli con delete martini-usb >/dev/null 2>&1 || true
 nmcli con add type ethernet ifname usb0 con-name martini-usb autoconnect yes \
   ipv4.method shared ipv4.addresses 10.55.0.1/24 ipv6.method disabled >/dev/null

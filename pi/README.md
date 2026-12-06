@@ -10,6 +10,29 @@ A working stand-in for the in-car box. The Pi Zero 2 W runs a small Python servi
 
 With no car connected it pretends to be warming up in the paddock: idling with the odd blip, and one green LED gently breathing so you can see it's alive. Later the pretend engine gets swapped for the real CAN feed from the MBE 9A4.
 
+## Already got the Inky dashboard on the Zero 2? (quickest way)
+
+The Zero 2 runs Raspberry Pi OS **Legacy** for the Inky dashboard, and Martini runs fine on it as it is: no new card needed. In Termius:
+
+```
+ssh davidjforsyth@RaspberryPiZero2.local
+sudo apt install -y git
+git clone https://github.com/davidjforsyth/cf04-paddock ~/martini
+sudo bash ~/martini/pi/switch-to-martini.sh
+sudo shutdown -h now
+```
+
+Then take the Inky pHAT off, fit the Blinkt!, and power on. The lights sweep once and Martini is at **http://RaspberryPiZero2.local:8080**.
+
+`switch-to-martini.sh` **mothballs** the Inky dashboard (and the old Inky weather display and Unicorn scroller, if present): it stops them starting on boot but deletes nothing, so their files, Python environment and settings stay put. To go back to the Inky:
+
+```
+sudo bash ~/martini/pi/switch-to-inky.sh
+sudo shutdown -h now
+```
+
+and swap the Blinkt! for the Inky pHAT.
+
 ## What you need
 
 - Raspberry Pi Zero 2 W with header pins, and a microSD card (the Zero 2's old card went to another project)
@@ -63,7 +86,9 @@ sudo reboot
 - Power: if the Pi already has power on its PWR port, the phone or laptop on the data port can end up feeding power into it as well. For a quick test that's fine. In the car, it's tidier to power the Pi from the laptop or phone alone, or use a lead that carries data only.
 - The Setup screen shows which way you're connected, and all three addresses.
 
-## Taking it somewhere else (another house's Wi-Fi)
+## Taking it somewhere else (another house's Wi-Fi, or your phone)
+
+On Legacy Pi OS (the Inky Zero 2) the automatic Martini hotspot isn't available, so the simplest backup is your **iPhone's Personal Hotspot**: save it on the Pi like any other network, switch Personal Hotspot on, and open Martini on that iPhone. `add-wifi.sh` works on both Legacy and current Pi OS.
 
 Save the other Wi-Fi on the Pi before you go. It doesn't need to be in range:
 
