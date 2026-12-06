@@ -53,6 +53,15 @@ class Lights:
         except Exception:
             pass
         try:
+            import RPi.GPIO as GPIO                # fast and already on Raspberry Pi OS
+            GPIO.setwarnings(False)
+            GPIO.setmode(GPIO.BCM)
+            GPIO.setup([self.DAT, self.CLK], GPIO.OUT, initial=0)
+            self.gpio, self.kind = GPIO, 'rpi-gpio'
+            return
+        except Exception:
+            pass
+        try:
             from gpiozero import DigitalOutputDevice
             self.dat, self.clk = DigitalOutputDevice(self.DAT), DigitalOutputDevice(self.CLK)
             self.kind = 'gpiozero'
@@ -64,10 +73,28 @@ class Lights:
             self.dat.value = (b >> i) & 1
             self.clk.on(); self.clk.off()
 
+    def _frame_rpigpio(self, px, bright):
+        G, D, C = self.gpio, self.DAT, self.CLK
+        out = G.output
+        def byte(b):
+            for i in range(7, -1, -1):
+                out(D, (b >> i) & 1); out(C, 1); out(C, 0)
+        out(D, 0)
+        for _ in range(32):
+            out(C, 1); out(C, 0)
+        lvl = max(1, min(31, int(bright * 31)))
+        for r, g, b in px:
+            byte(0b11100000 | lvl); byte(b); byte(g); byte(r)
+        out(D, 0)
+        for _ in range(36):
+            out(C, 1); out(C, 0)
+
     def show(self, px, bright):
         if px == self.last:
             return
         self.last = list(px)
+        if self.kind == 'rpi-gpio':
+            return self._frame_rpigpio(px, bright)
         if self.kind == 'blinkt':
             for i, (r, g, b) in enumerate(px):
                 self.blinkt.set_pixel(i, r, g, b, bright)
@@ -89,6 +116,9 @@ class Lights:
 
     def off(self):
         self.show([(0, 0, 0)] * 8, 0.1)
+        if self.kind == 'rpi-gpio':
+            try: self.gpio.cleanup()
+            except Exception: pass
 
 
 def shift_pixels(rpm, s1, s2, flash_on):
@@ -188,7 +218,7 @@ class Engine:
         rpm = int(4200 + 1800 * math.sin((now % 1) * math.pi)) if blip else 1150 + random.randint(0, 80)
         px = shift_pixels(rpm, s1, s2, flash)
         if not any(c != (0, 0, 0) for c in px):
-            lvl = 0.5 + 0.5 * math.sin(now * 2.2)
+            lvl = round((0.5 + 0.5 * math.sin(now * 2.2)) * 12) / 12
             px[0] = (0, int(30 + 90 * lvl), int(6 + 18 * lvl))
         self.lights.show(px, br)
         self.state = {'mode': 'idle', 'rpm': rpm, 'gear': 0, 'mph': 0, 'thr': 35 if blip else 0,
@@ -200,7 +230,7 @@ class Engine:
                 self.tick()
             except Exception as e:                   # never let the lights loop die
                 print('tick error:', e, file=sys.stderr)
-            time.sleep(0.02)
+            time.sleep(0.04)
 
 
 # ---------------------------------------------------------------- logs
