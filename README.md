@@ -40,6 +40,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | **Replays** | Play any run in real time (or ½× / 2×). Speed, gear, RPM, throttle and the gap to the ghost update as it goes, and a tip for that part of the hill appears underneath. |
 | **Onboard video** | Andrew's GoPro clip sits above the map and stays in step with whichever run is playing, matched by distance up the hill. Scrub and it follows. Sound is off until you tap it. |
 | **His own video** | After a run, Andrew taps **Add his video for this run** and picks the GoPro clip. Martini listens to the engine, matches the revs to the run and lines the video up by itself. It stays on that phone or laptop and is never uploaded. |
+| **Dash** | A 5-inch, 800 × 480 race dash for above the steering wheel (the same size as AiM's MXS), playing any run: 10 shift lights, revs bar, huge gear, speed, run time, live gap to his best, Split 1, water and battery, and a strip showing where he is on the hill and what's next. Full screen on a laptop. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
 | **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
 | **Shift lights** | Green, amber, red, then all flashing at the shift point. On the Pi they run **in time with the replay** on the phone. |
@@ -196,6 +197,22 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | [`pi/update.sh`](pi/update.sh) | The `update` command on the Pi: pull, check, restart, and put the old version back if anything goes wrong |
 | [`pi/switch-to-martini.sh`](pi/switch-to-martini.sh), [`pi/switch-to-inky.sh`](pi/switch-to-inky.sh) | Swap the Zero 2 between Martini and the Inky dashboard without losing either |
 | [`docs/`](docs/) | The pictures in this README |
+
+### The dash: a screen above the steering wheel
+
+<p align="center"><img src="docs/img/dash.png" alt="The Martini dash: shift lights, revs bar, gear 3, 65 mph, 6.43 s, 0.23 s up on his best" width="100%"></p>
+
+The **Dash** tab is the design, playing his real run: open it, pick a run, press play. It's drawn at 800 × 480, the size of a 5-inch race dash, so the same layout can go on a real screen. White on black for contrast, the biggest things (gear, speed, gap) readable at a glance, and anything that isn't needed stays dark.
+
+| Screen | What it is | Price |
+|---|---|---:|
+| **Newhaven NHD-5.0-HDMI-N-RSXP** ⭐ | 5", 800 × 480, **1,100 nits** (brighter than AiM's 700), sunlight readable, HDMI, mounting holes, −20 to 70°C. Plugs into the Zero 2's mini-HDMI | $74.75 (US) |
+| Orient Display 5" HDMI | 800 × 480, 1,000 nits, touch | $61.19 (US) |
+| Waveshare ESP32-S3-Touch-LCD-5 | Screen with its own chip and **CAN built in**, runs off 7–36V. Cheapest all-in-one, but only 550 nits, so it may wash out in sun: good for a first prototype | $37–40 |
+
+- With the Pi, the dash would be drawn by a small Python program (not a web browser: the Zero 2 hasn't the memory). 10 RGB LEDs in a strip across the top do the shift lights, like the AiM.
+- It needs a housing with a little sun hood, anti-glare film and foam mounts. A 3D-printed case would do.
+- His existing shift light and gear display can stay as they are, or be replaced by this.
 
 ### Ideas for later: a small screen
 

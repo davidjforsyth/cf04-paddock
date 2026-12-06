@@ -223,6 +223,63 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 .logs{display:flex;flex-direction:column}.log{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.log:last-child{border:0}.log a{color:var(--indigo);font-weight:600;text-decoration:none;white-space:nowrap}
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 14px;min-height:34px;border-radius:999px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
 </style>
+<style>
+.dashwrap{max-width:min(980px,calc((100svh - 300px)*1.667));margin:0 auto}
+.dash{position:relative;width:100%;aspect-ratio:5/3;container-type:inline-size;background:#060708;color:#F3EFE6;border-radius:2.2cqw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.4cqw #1b1d20;margin:1.6cqw 0 18px}
+.dash .lab2{font-size:2.1cqw;letter-spacing:.08em;color:#8E948C;font-weight:600}
+.dleds{position:absolute;top:1.6cqw;left:50%;transform:translateX(-50%);display:flex;gap:1.4cqw}
+.sl{display:block;width:4.4cqw;height:4.4cqw;border-radius:50%;background:#202326;box-shadow:inset 0 0 0 .3cqw #3a3e42}
+.sl.on.g{background:#36D07A}.sl.on.a{background:#FFB21E}.sl.on.r{background:#FF3B30}.sl.on.f{background:#4AA8FF}
+.alm{position:absolute;top:1.6cqw;display:flex;gap:1.2cqw}.alm.l{left:2cqw}.alm.r{right:2cqw}
+.alm span{display:flex;align-items:center;gap:.8cqw;font-size:1.7cqw;font-weight:700;color:#5d625d}.alm i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:#1a1c1e;display:block}
+.alm span.on{color:#F3EFE6}.alm span.on.w i{background:#FFB21E}.alm span.on.g i{background:#36D07A}.alm span.on.b i{background:#4AA8FF}
+.rbar{position:absolute;left:3cqw;right:3cqw;top:8.4cqw;height:4.6cqw;background:#15171a;border-radius:.8cqw;overflow:hidden}
+.rbar i{position:absolute;inset:0 auto 0 0;background:#F3EFE6;transition:none}.rbar i.a{background:#FFB21E}.rbar i.r{background:#FF3B30}
+.rbar b{position:absolute;top:0;bottom:0;width:.3cqw;background:#060708}
+.rtk{position:absolute;left:3cqw;right:3cqw;top:13.6cqw;height:2.4cqw;font-size:1.7cqw;color:#8E948C}.rtk span{position:absolute;transform:translateX(-50%)}
+.dl,.dr{position:absolute;top:19cqw;width:29cqw}.dl{left:3cqw}.dr{right:3cqw;text-align:right}
+.big{font-size:13.5cqw;font-weight:800;line-height:.9;letter-spacing:-.03em}
+.mid{font-size:6.6cqw;font-weight:800;line-height:1;letter-spacing:-.02em}
+.dash .u{font-size:2.4cqw;color:#8E948C;font-weight:600;margin-left:.6cqw;letter-spacing:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin-top:2.4cqw}.dr .tiles{direction:rtl}
+.tile{background:#121417;border-radius:1.2cqw;padding:1.2cqw 1.6cqw;direction:ltr;text-align:left}.tile b{display:block;font-size:4cqw;font-weight:800;line-height:1.1}
+.gbox{position:absolute;left:50%;top:18cqw;transform:translateX(-50%);width:28cqw;height:30cqw;border-radius:2cqw;background:#0f1113;box-shadow:inset 0 0 0 .4cqw #1E5B45;display:grid;place-items:center}
+.gbox b{font-size:28cqw;font-weight:800;line-height:1;letter-spacing:-.04em}
+.gbox .lab2{position:absolute;top:1.4cqw}
+.dd{color:#F3EFE6}.dd.up{color:#FF4D4D}.dd.dn{color:#36D07A}
+.hill{position:absolute;left:3cqw;right:3cqw;bottom:1.2cqw;height:6.4cqw}
+.hill .ln{position:absolute;left:0;right:0;top:3.2cqw;height:.7cqw;background:#2a2d30;border-radius:.4cqw}
+.hill .dn2{position:absolute;left:0;top:3.2cqw;height:.7cqw;background:#5FB38C;border-radius:.4cqw}
+.hill .ck{position:absolute;top:2.2cqw;width:.3cqw;height:2.7cqw;background:#3b3f43}
+.hill .cl{position:absolute;top:4.9cqw;font-size:1.6cqw;color:#8E948C;transform:translateX(-50%);white-space:nowrap}
+.hill .pd,.hill .pg{position:absolute;top:2.35cqw;width:2.4cqw;height:2.4cqw;border-radius:50%;transform:translateX(-50%)}
+.hill .pd{background:#5FB38C;box-shadow:0 0 0 .4cqw #060708}.hill .pg{background:#F0953A}
+.hill .nx{position:absolute;left:50%;transform:translateX(-50%);top:-1.6cqw;font-size:2.2cqw;font-weight:700;white-space:nowrap}
+.fin{position:absolute;inset:0;background:rgba(6,7,8,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw}
+.fin[hidden]{display:none}.fin .big{font-size:17cqw}
+.dctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dctl input[type=range]{flex:1;min-width:160px}
+.dnote{margin:10px 2px 0}
+</style>
+<section class="view" id="v-dash" aria-label="Dash">
+ <div class="dashwrap">
+ <div class="dash" id="dash" role="img" aria-label="Martini dash: shift lights, revs, speed, gear, run time and gap to his best">
+  <div class="alm l"><span id="aW" class="w"><i></i>WATER</span><span id="aB" class="w"><i></i>BATT</span></div>
+  <div class="dleds" id="dleds"></div>
+  <div class="alm r"><span id="aG" class="g"><i></i>GAIN</span><span id="aS" class="b"><i></i>SPLIT</span></div>
+  <div class="rbar"><i id="dRb"></i></div><div class="rtk" id="rtk"></div>
+  <div class="dl"><div class="lab2">SPEED</div><div class="big"><span id="dS">0</span><span class="u" id="dSu">mph</span></div>
+   <div class="tiles"><div class="tile"><span class="lab2">WATER</span><b id="dW">82°</b></div><div class="tile"><span class="lab2">BATT</span><b id="dV">13.6</b></div></div></div>
+  <div class="gbox"><span class="lab2">GEAR</span><b id="dG">1</b></div>
+  <div class="dr"><div class="lab2">TIME</div><div class="mid" id="dT">0.00</div>
+   <div class="lab2" style="margin-top:1.4cqw" id="dDl">VS BEST</div><div class="mid dd" id="dD">0.00</div>
+   <div class="tiles"><div class="tile"><span class="lab2">RPM</span><b id="dR">0</b></div><div class="tile"><span class="lab2">SPLIT 1</span><b id="dSp">–</b></div></div></div>
+  <div class="hill" id="hill"><div class="ln"></div><div class="dn2" id="dPb"></div><div class="pg" id="dPg"></div><div class="pd" id="dPd"></div><div class="nx" id="dNx"></div></div>
+  <div class="fin" id="dFin" hidden><div class="lab2">FINISH</div><div class="big" id="dFt">0.00</div><div class="mid dd" id="dFd"></div><div class="lab2" id="dFs"></div></div>
+ </div>
+ <div class="dctl"><button class="playbtn" id="dplay" aria-label="Play run on the dash"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button><select id="dsel" aria-label="Run"></select><input type="range" id="dscrub" min="0" max="183" step="0.01" value="0" aria-label="Position in the run"><button class="btn" id="dfull" type="button" hidden>Full screen</button></div>
+ <p class="lab dnote">A 5-inch, 800 × 480 dash for above the steering wheel, playing his run. Speed, revs, gear and times come from the run; water and battery are pretend until the Pi is reading the car. The shift lights use the points in Setup.</p>
+ </div>
+</section>
 <section class="view" id="v-setup" aria-label="Setup">
  <div class="card"><h2>Shift lights</h2>
   <div class="leds" id="leds"></div>
@@ -252,6 +309,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  <nav aria-label="Views">
   <a href="#live" data-v="live"><svg viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.2"/></svg>Live</a>
   <a href="#runs" data-v="runs"><svg viewBox="0 0 24 24"><path d="M3 19l5-7 4 3 4-8 5 6"/><path d="M3 21h18"/></svg>Runs</a>
+  <a href="#dash" data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h3M7 14h2M15 9v6"/></svg>Dash</a>
   <a href="#setup" data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Setup</a>
  </nav>
 
@@ -293,7 +351,7 @@ let sel=RUNS.findIndex(r=>r.video),cmpI=bestI;
 const spd=m=>S.units==='mph'?m:m*1.609,uu=()=>S.units==='mph'?'mph':'km/h';
 const fmt=t=>t.toFixed(2);
 
-function views(){const v=(location.hash||'#live').slice(1);const ok=['live','runs','setup'].includes(v)?v:'live';
+function views(){const v=(location.hash||'#live').slice(1);const ok=['live','runs','dash','setup'].includes(v)?v:'live';DSH.on=ok==='dash';if(DSH.on){dsel();update()}
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(ok==='runs')requestAnimationFrame(drawAll)}
@@ -343,7 +401,7 @@ function update(){const r=RUNS[sel],c=RUNS[cmpI],i=Math.round(pos),el=timeAt(r,p
  $('sr').textContent=r.rpm[i].toLocaleString();$('srb').style.width=(r.rpm[i]/115)+'%';$('st').textContent=r.thr[i]+'%';$('stb').style.width=r.thr[i]+'%';
  $('sx').textContent=(dx>0?'+':'')+dx.toFixed(2);$('sx').style.color=dx>0.005?'var(--bad)':dx<-0.005?'var(--good)':'';
  $('where').textContent=whereAt(pos*DS);
- ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}});vsync()}
+ ['cs','cd','cr','ct'].forEach(id=>{const s=$(id),l=s.querySelector('.cur');if(l&&s._X){const x=s._X(pos);l.setAttribute('x1',x);l.setAttribute('x2',x)}});vsync();dashDraw(r,c,i,el,dx,gi)}
 // ---- onboard video: kept in step with the replay by distance, so it follows any run
 const V=$('vid'),BUILTIN=V.getAttribute('src'),POSTER=V.getAttribute('poster');let vidOK=false,cur=null;
 const OWN={}; // his own videos, by run name: {url,off,score,file}
@@ -399,13 +457,40 @@ let vdb=null;try{const rq=indexedDB.open('martini',1);rq.onupgradeneeded=()=>rq.
  rq.onsuccess=()=>{vdb=rq.result;const g=vdb.transaction('videos').objectStore('videos').openCursor();
   g.onsuccess=()=>{const c=g.result;if(!c){pickVideo();update();return}const v=c.value;OWN[c.key]={url:URL.createObjectURL(v.file),off:v.off,score:v.score,file:v.file};c.continue()}}}catch(e){}
 function vstore(name){if(!vdb)return;try{const st=vdb.transaction('videos','readwrite').objectStore('videos'),o=OWN[name];if(o)st.put({file:o.file,off:o.off,score:o.score},name);else st.delete(name)}catch(e){}}
+
+// ---- Dash: the 5-inch screen above the wheel, drawn from the same replay
+const DSH={on:false,last:''},LEDS=[];
+for(let k=0;k<10;k++){const e=document.createElement('i');e.className='sl';$("dleds").appendChild(e);LEDS.push(e)}
+(function(){const lo=3000,hi=11500,X=v=>(v-lo)/(hi-lo)*100;let h='';for(let v=4000;v<=11000;v+=1000)h+=`<span style="left:${X(v)}%">${v/1000}</span>`;$('rtk').innerHTML=h;
+ let t='';CORNERS.filter(c=>c.name).forEach(c=>{const x=c.d/LEN*100;t+=`<div class="ck" style="left:${x}%"></div><div class="cl" style="left:${x}%">${c.s}</div>`});
+ t+=`<div class="ck" style="left:${SPLIT_I*DS/LEN*100}%;background:#F0953A"></div>`;$('hill').insertAdjacentHTML('afterbegin',t)})();
+function dsel(){$('dsel').innerHTML=RUNS.map((r,i)=>`<option value="${i}"${i===sel?' selected':''}>${r.name} · ${fmt(r.time)}</option>`).join('')}
+$('dsel').addEventListener('change',e=>{stop();sel=+e.target.value;pos=0;list();detail()});
+$('dplay').addEventListener('click',()=>{if(playing)stop();else{if(pos>=N-1.01)pos=0;play()}});
+$('dscrub').addEventListener('input',e=>{const v=+e.target.value;stop();pos=v;update()});
+if(document.fullscreenEnabled){$('dfull').hidden=false;$('dfull').addEventListener('click',()=>$('dash').requestFullscreen().catch(()=>{}))}
+const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+function dashDraw(r,c,i,el,dx,gi){if(!DSH.on)return;const rpm=r.rpm[i],dist=pos*DS,now=performance.now();
+ const n=rpm<S.s1?0:Math.min(10,Math.ceil((rpm-S.s1)/((S.s2-S.s1)/10))),over=rpm>=S.s2,fl=over&&((now/90|0)%2===0);
+ LEDS.forEach((l,k)=>{const cl=over?(fl?'sl on f':'sl'):k<n?'sl on '+(k<4?'g':k<7?'a':'r'):'sl';if(l.className!==cl)l.className=cl});
+ const b=$('dRb');b.style.width=Math.max(0,Math.min(100,(rpm-3000)/85))+'%';b.className=rpm>=S.s2?'r':rpm>=S.s1?'a':'';
+ set('dS',String(Math.round(spd(r.mph[i]))));set('dSu',uu());set('dG',pos<0.05&&!playing?'N':String(r.gear[i]));set('dR',rpm.toLocaleString());
+ set('dT',el.toFixed(2));const w=82+el*.3;set('dW',Math.round(w)+'°');set('dV',(13.7-(rpm>9000?.1:0)).toFixed(1));
+ set('dDl',cmpI===bestI?'VS BEST':'VS '+c.name.toUpperCase());set('dD',(dx>0?'+':dx<0?'−':'')+Math.abs(dx).toFixed(2));
+ $('dD').className='mid dd'+(dx>0.005?' up':dx<-0.005?' dn':'');
+ const past=pos>=SPLIT_I;set('dSp',past?r.split.toFixed(2):'–');
+ $('aG').classList.toggle('on',dx<-0.005);$('aS').classList.toggle('on',past&&pos<SPLIT_I+6);$('aW').classList.toggle('on',w>100);$('aB').classList.remove('on');
+ $('dPb').style.width=pos/(N-1)*100+'%';$('dPd').style.left=pos/(N-1)*100+'%';$('dPg').style.left=gi/(N-1)*100+'%';
+ const nx=CORNERS.find(k=>k.name&&k.d>dist+3);set('dNx',nx?`${nx.name}  ${Math.round(nx.d-dist)} m`:`Finish  ${Math.max(0,Math.round(LEN-dist))} m`);
+ const fin=pos>=N-1.01;$('dFin').hidden=!fin;if(fin){const d=r.time-c.time;set('dFt',r.time.toFixed(2));set('dFd',(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(2)+(cmpI===bestI?' vs best':' vs '+c.name));$('dFd').className='mid dd'+(d>0.005?' up':d<-0.005?' dn':'');set('dFs',`SPLIT 1 ${r.split.toFixed(2)}  ·  TOP ${Math.round(spd(Math.max(...r.mph)))} ${uu().toUpperCase()}`)}
+ $('dscrub').value=pos;const ic=playing?'p':'s';if(DSH.last!==ic){DSH.last=ic;$('dplay').innerHTML=playing?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>'}}
 function frame(now){const r=RUNS[sel],el=e0+(now-startAt)/1000*rate;pos=idxAt(r,el);update();if(el>=r.time){stop(true);return}raf=requestAnimationFrame(frame)}
 function piReplay(){const r=RUNS[sel];piPost('/api/replay',{name:r.name,t:r.t.map(x=>+x.toFixed(3)),rpm:r.rpm,gear:r.gear,mph:r.mph.map(x=>+x.toFixed(1)),thr:r.thr,start:e0,rate})}
 function play(){const r=RUNS[sel];if(pos>=N-1.01)pos=0;e0=timeAt(r,pos);startAt=performance.now();playing=true;$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>`;$('play').setAttribute('aria-label','Pause replay');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);piReplay();
  if(vidOK){V.currentTime=Math.max(0,vT(pos));V.playbackRate=vRate();V.play().catch(()=>{V.muted=true;sndUI();V.play().catch(()=>{})})}}
-function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);if(vidOK)V.pause();$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay')}
+function stop(atEnd){if(playing&&atEnd!==true)piPost('/api/stop');if(atEnd===true)setTimeout(loadLogs,2500);playing=false;cancelAnimationFrame(raf);if(vidOK)V.pause();$('play').innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>`;$('play').setAttribute('aria-label','Play replay');if(DSH.on)update()}
 $('play').addEventListener('click',()=>playing?stop():play());
-$('scrub').addEventListener('input',e=>{stop();pos=+e.target.value;update()});
+$('scrub').addEventListener('input',e=>{const v=+e.target.value;stop();pos=v;update()});
 $('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.s;[...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing){e0=timeAt(RUNS[sel],pos);startAt=performance.now();piReplay()}});
 [...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
 addEventListener('hashchange',stop);
