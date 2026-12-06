@@ -228,7 +228,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  <div class="card"><h2>Connecting to the car</h2>
   <p class="lab" id="viaT" style="margin:-4px 0 6px">Not connected: this copy of Martini is running in demo mode.</p>
   <div class="ways" id="ways">
-   <div class="way" data-via="wifi"><b>Home Wi-Fi</b><span>Pi and phone on the same Wi-Fi</span><code>http://RaspberryPiZero2.local:8080</code></div>
+   <div class="way" data-via="wifi"><b>Home Wi-Fi</b><span>Pi and phone on the same Wi-Fi</span><code>http://pizero2.local:8080</code></div>
    <div class="way" data-via="hotspot"><b>Martini hotspot</b><span>In the paddock: join the Wi-Fi network <q>Martini-CF04</q></span><code>http://10.42.0.1:8080</code></div>
    <div class="way" data-via="usb"><b>USB cable</b><span>Phone or laptop into the Pi's data port</span><code>http://10.55.0.1:8080</code></div>
   </div>
@@ -428,7 +428,7 @@ async function findPi(){
   es.onerror=()=>{linked(false);PI.state=null};es.onopen=()=>linked(true);
  }catch(e){}}
 $('br').addEventListener('input',e=>{S.br=+e.target.value;$('bro').textContent=S.br+'%';save();piSettings()});
-$('test').addEventListener('click',()=>{if(PI.on)piPost('/api/test');else{$('lightsT').textContent='Open Martini from the Pi (http://RaspberryPiZero2.local:8080) to test the real lights.'}
+$('test').addEventListener('click',()=>{if(PI.on)piPost('/api/test');else{$('lightsT').textContent='Open Martini from the Pi (http://pizero2.local:8080) to test the real lights.'}
  let k=0;const t=setInterval(()=>{$('pv').value=S.s1+(S.s2-S.s1)*k/10;$('pvo').textContent=Math.round(+$('pv').value).toLocaleString()+' rpm';leds();if(++k>13){clearInterval(t)}},120)});
 findPi();
 setup();list();detail();views();intro();live();

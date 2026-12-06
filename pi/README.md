@@ -3,7 +3,7 @@
 A working stand-in for the in-car box. The Pi Zero 2 W runs a small Python service that:
 
 - drives a Pimoroni **Blinkt!** (8 LEDs) as the **shift lights**: 3 green, 3 amber, 2 red, then all flashing red at the shift point
-- serves the **Martini** app at `http://RaspberryPiZero2.local:8080`
+- serves the **Martini** app at `http://pizero2.local:8080`
 - sends the app a live feed (about 20 updates a second)
 - plays any replay you start in the app, so the lights run **in time with the replay on the phone**, then finish with a chequered flash
 - takes the shift points and brightness from the app's Setup screen, and saves them on the Pi
@@ -15,14 +15,14 @@ With no car connected it pretends to be warming up in the paddock: idling with t
 The Zero 2 runs Raspberry Pi OS **Legacy** for the Inky dashboard, and Martini runs fine on it as it is: no new card needed. In Termius:
 
 ```
-ssh davidjforsyth@RaspberryPiZero2.local
+ssh davidjforsyth@pizero2.local
 sudo apt install -y git
 git clone https://github.com/davidjforsyth/cf04-paddock ~/martini
 sudo bash ~/martini/pi/switch-to-martini.sh
 sudo shutdown -h now
 ```
 
-Then take the Inky pHAT off, fit the Blinkt!, and power on. The lights sweep once and Martini is at **http://RaspberryPiZero2.local:8080**.
+Then take the Inky pHAT off, fit the Blinkt!, and power on. The lights sweep once and Martini is at **http://pizero2.local:8080**.
 
 `switch-to-martini.sh` **mothballs** the Inky dashboard (and the old Inky weather display and Unicorn scroller, if present): it stops them starting on boot but deletes nothing, so their files, Python environment and settings stay put. To go back to the Inky:
 
@@ -42,9 +42,9 @@ and swap the Blinkt! for the Inky pHAT.
 ## Set it up (about 15 minutes)
 
 1. **Flash the card** with Raspberry Pi Imager: *Raspberry Pi OS Lite (64-bit)*. In the settings, set
-   hostname `RaspberryPiZero2`, username `davidjforsyth`, your Wi-Fi, and turn on SSH with your key.
+   hostname `pizero2`, username `davidjforsyth`, your Wi-Fi, and turn on SSH with your key.
 2. **Fit the Blinkt!** on the GPIO header with the Pi switched off. It sits over the board with the LEDs facing up (check Pimoroni's picture if unsure which way round).
-3. **Log in** from Termius: `ssh davidjforsyth@RaspberryPiZero2.local`
+3. **Log in** from Termius: `ssh davidjforsyth@pizero2.local`
 4. **Install and fetch:**
    ```
    sudo apt update
@@ -55,8 +55,8 @@ and swap the Blinkt! for the Inky pHAT.
    ```
    python3 ~/martini/pi/martini_pi.py
    ```
-   The lights sweep once to say hello. On your iPhone open **http://RaspberryPiZero2.local:8080**.
-   The pill at the top should say *Linked to RaspberryPiZero2* and the intro ends with *Blinkt! lights on*.
+   The lights sweep once to say hello. On your iPhone open **http://pizero2.local:8080**.
+   The pill at the top should say *Linked to pizero2* and the intro ends with *Blinkt! lights on*.
    Press **Ctrl+C** to stop.
 6. **Start it on boot:**
    ```
@@ -77,7 +77,7 @@ sudo reboot
 
 | How | When | Then open |
 |---|---|---|
-| Home Wi-Fi | At home, Pi and phone on the same Wi-Fi | http://RaspberryPiZero2.local:8080 |
+| Home Wi-Fi | At home, Pi and phone on the same Wi-Fi | http://pizero2.local:8080 |
 | Martini hotspot | Anywhere home Wi-Fi isn't around (the paddock). Join the Wi-Fi network **Martini-CF04** | http://10.42.0.1:8080 |
 | USB cable | Phone or laptop plugged into the Pi's **data** port (the inner micro-USB, marked USB) | http://10.55.0.1:8080 |
 
@@ -96,7 +96,7 @@ Save the other Wi-Fi on the Pi before you go. It doesn't need to be in range:
 sudo bash ~/martini/pi/add-wifi.sh "Their network name" "their password"
 ```
 
-When you plug the Pi in there, it joins that network by itself, and Martini is at http://RaspberryPiZero2.local:8080 on any phone on the same Wi-Fi. If the .local address doesn't work on their router, use the hotspot or the cable below instead. If it can't find any saved network, the Martini hotspot comes on, so the demo still works.
+When you plug the Pi in there, it joins that network by itself, and Martini is at http://pizero2.local:8080 on any phone on the same Wi-Fi. If the .local address doesn't work on their router, use the hotspot or the cable below instead. If it can't find any saved network, the Martini hotspot comes on, so the demo still works.
 
 ## Downloading runs
 

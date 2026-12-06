@@ -56,7 +56,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 
 | Connection | When | Open |
 |---|---|---|
-| Home Wi-Fi | At home, or any Wi-Fi saved on the Pi | `http://RaspberryPiZero2.local:8080` |
+| Home Wi-Fi | At home, or any Wi-Fi saved on the Pi | `http://pizero2.local:8080` |
 | Martini hotspot | Anywhere else: comes on by itself when no saved Wi-Fi is found | join **Martini-CF04**, then `http://10.42.0.1:8080` |
 | USB cable | Phone or laptop into the Pi's data port | `http://10.55.0.1:8080` |
 
@@ -134,7 +134,7 @@ Everything in **Option B**, plus:
 ```bash
 sudo apt install -y git python3-gpiozero
 git clone https://github.com/davidjforsyth/cf04-paddock ~/martini
-python3 ~/martini/pi/martini_pi.py            # lights sweep, then open http://RaspberryPiZero2.local:8080
+python3 ~/martini/pi/martini_pi.py            # lights sweep, then open http://pizero2.local:8080
 ```
 
 Already running the Inky dashboard on that Zero 2? `sudo bash ~/martini/pi/switch-to-martini.sh` mothballs it (nothing deleted) and starts Martini on boot; `switch-to-inky.sh` puts it back.
