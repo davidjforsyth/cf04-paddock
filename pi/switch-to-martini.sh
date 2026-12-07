@@ -25,6 +25,8 @@ sed -e "s#/home/davidjforsyth/martini#$USER_HOME/$(basename "$(dirname "$HERE")"
   "$HERE/martini.service" > /etc/systemd/system/martini.service
 systemctl daemon-reload
 systemctl enable martini >/dev/null 2>&1
+# the motion sensor talks over I2C (pins 3 and 5)
+if command -v raspi-config >/dev/null; then raspi-config nonint do_i2c 0 && echo "I2C on, for the motion sensor."; fi
 # one-word updates from any folder:  update
 if [ ! -e /usr/local/bin/update ] || [ "$(readlink -f /usr/local/bin/update)" = "$HERE/update.sh" ]; then
   ln -sf "$HERE/update.sh" /usr/local/bin/update && echo "Shortcut added: type  update  to get the latest Martini."

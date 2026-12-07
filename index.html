@@ -112,6 +112,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
  <div class="card" id="logCard"><h2>Run logging</h2>
   <p class="lgnow" id="lgNow">Ready</p>
   <div class="lgrow"><button class="lgb go" id="lgGo" type="button"><i></i>Start run</button><button class="lgb st" id="lgStop" type="button"><i></i>Stop</button></div>
+  <button class="incb" id="incBtn" type="button">Report incident</button>
   <p class="lab" id="lgT"></p>
   <p id="lgSeeP" hidden><button class="btn" id="lgSee" type="button">See it in Runs</button></p>
  </div>
@@ -123,6 +124,8 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
    <div class="stat"><span class="lab">Air temp</span><b class="num"><span id="la">--</span><small>°C</small></b></div>
    <div class="stat"><span class="lab">Throttle</span><b class="num"><span id="lt">0</span><small>%</small></b><div class="bar"><i id="ltb"></i></div></div>
    <div class="stat"><span class="lab">CAN messages</span><b class="num"><span id="lc">--</span><small>/s</small></b></div>
+   <div class="stat"><span class="lab">G-force</span><b class="num"><span id="lgf">--</span><small>g</small></b></div>
+   <div class="stat"><span class="lab">Turning</span><b class="num"><span id="lyw">--</span><small>°/s</small></b></div>
   </div>
  </div>
 </section>
@@ -198,6 +201,13 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 .tyres input,.nl input,.nl textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box}
 .nl textarea{resize:vertical}.notesgrid{display:grid;gap:0 16px}@media (min-width:900px){.notesgrid{grid-template-columns:1fr 1fr}}
 .rmv{background:none;border:1px solid var(--bad);color:var(--bad)}
+.incb[aria-disabled=true]{opacity:.4}.incb{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--amber);background:none;color:var(--amber);font:700 16px/1 inherit;cursor:pointer;margin:2px 0 8px}
+.inc{border-bottom:1px solid var(--line)}.inc:last-child{border:0}
+.inch{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;padding:11px 0;background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.inch .tag{margin-left:0}.incd{padding:0 0 14px}.incd[hidden]{display:none}
+.tsl{font-size:12px;color:var(--muted);margin:8px 0 2px}.ts{width:100%;height:64px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 13px/1 inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#fff}
 </style>
 <section class="view" id="v-runs" aria-label="Runs">
  <div class="runs" id="rlist"></div>
@@ -231,6 +241,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
  </div>
  </div>
  <div class="card" id="cornCard"><h2>Where the time went</h2><p class="lab" id="cornSub" style="margin:0 0 6px"></p><div id="corn"></div></div>
+ <div class="card" id="incCard" hidden><h2>Incidents</h2><p class="lab" style="margin:0 0 4px">Each one keeps the minute before and the seconds after: speed, revs, g-force and turning. Tap one to see it and add what happened.</p><div id="incList"></div></div>
  <div class="card" id="logsCard" hidden><div class="rp-top"><h2>Logs on the car</h2><a class="btn" id="zip" href="/logs.zip" download style="display:inline-grid;place-items:center;text-decoration:none">Download all</a></div><p class="lab" style="margin:0 0 6px">Saved on the Pi. Download over Wi-Fi, the hotspot or the USB cable.</p><div class="logs" id="logs"></div></div>
  <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div><p class="lab" style="margin:10px 0 0">Times and splits are from the official timing (the onboard run's are measured off the video). * Worked out from his onboard video, so only a guide.</p></div>
  <p><button class="btn" id="copy">Copy run as CSV</button> <button class="btn rmv" id="rmv" type="button" hidden>Remove this run</button> <span class="lab" id="copied"></span></p>
@@ -347,6 +358,15 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   </div>
  </div>
  <p class="lab">When Martini is opened from the Pi, shift-light changes go straight to the Blinkt! lights.</p>
+<div class="card" id="imuCard"><h2>Motion sensor</h2>
+  <p class="lab" id="imuT" style="margin:0 0 8px">Not linked to the Pi.</p>
+  <div class="stats" style="margin-bottom:8px"><div class="stat"><span class="lab">G-force</span><b class="num"><span id="ig">--</span><small>g</small></b></div><div class="stat"><span class="lab">Turning</span><b class="num"><span id="iy">--</span><small>°/s</small></b></div><div class="stat"><span class="lab">Sideways</span><b class="num"><span id="ilat">--</span><small>g</small></b></div><div class="stat"><span class="lab">Accelerating / braking</span><b class="num"><span id="ilon">--</span><small>g</small></b></div></div>
+  <div class="row" style="display:block"><span style="display:block;margin-bottom:8px">Which way is forward on the board? (the X and Y arrows are printed on it)</span><span class="seg" id="imuF" style="display:flex"><button data-f="x+" style="flex:1">X</button><button data-f="x-" style="flex:1">Against X</button><button data-f="y+" style="flex:1">Y</button><button data-f="y-" style="flex:1">Against Y</button></span></div>
+  <div class="row"><label for="imuG">Impact: mark an incident above</label><output class="num" id="imuGo"></output><input type="range" id="imuG" min="3" max="10" step="0.5"></div>
+  <div class="row"><label for="imuY">Spin: mark an incident above</label><output class="num" id="imuYo"></output><input type="range" id="imuY" min="60" max="300" step="10"></div>
+  <div class="row"><span>Watch for incidents</span><span class="seg" id="imuA"><button data-a="0">During runs</button><button data-a="1">All the time</button></span></div>
+  <div class="row"><span class="lab">Level it with the car still and flat. Once is enough: it remembers.</span><button class="btn" id="imuL" type="button">Level it</button></div>
+ </div>
 <div class="card"><h2>Use it with no signal</h2><p class="lab" style="margin:0">Open Martini's web page on the iPhone in Safari, tap Share, then <b>Add to Home Screen</b>. It then opens like an app and works in the paddock with no signal, video included. Opened from the Pi, it needs no internet anyway. <span id="offT"></span></p></div>
 </section>
 </main>
@@ -360,7 +380,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={s1:8800,s2:10000,pat:'fill',pg:false,sg:[10000,10000,10000,10000],w1:105,w2:70,w3:12,units:'mph',br:15};
+const S={s1:8800,s2:10000,pat:'fill',pg:false,sg:[10000,10000,10000,10000],imuF:'x+',imuG:5,imuY:120,imuA:false,w1:105,w2:70,w3:12,units:'mph',br:15};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cf04')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cf04',JSON.stringify(S))}catch(e){}};
 const KM=[4.75,6.4,8.1,9.5]; // mph per 1,000 rpm in 1st-4th: his gear display, road speed and engine note from the onboard video
@@ -616,17 +636,64 @@ $('rmv').addEventListener('click',async()=>{const r=RUNS[sel];if(!r.pid)return;c
 
 // ---- run logging: Start/Stop here, or the green and red buttons on the Pi
 function logUI(){const ps=PI.on&&PI.state,on=ps&&ps.mode==='logging';
- $('lgNow').textContent=!PI.on?'Not linked to the Pi':on?(ps.el>0?`Logging · ${ps.el.toFixed(1)}s · ${ps.dist} m`:'On the line…'):'Ready';
- $('lgNow').style.color=on?'#1f9d55':'';
+ const inc=ps&&ps.mode==='incident';
+ $('lgNow').textContent=inc?'Saving the incident…':!PI.on?'Not linked to the Pi':on?(ps.el>0?`Logging · ${ps.el.toFixed(1)}s · ${ps.dist} m`:'On the line…'):'Ready';
+ $('lgNow').style.color=inc?'var(--amber)':on?'#1f9d55':'';
  $('lgT').textContent=!PI.on?'Open Martini from the Pi to log runs. On the Pi, the green button starts a run and the red one stops it.':
   on?'Press Stop or the red button to stop early. At the finish it saves by itself.':
-  (ps&&ps.msg?ps.msg+'. ':'')+`Press Start run, or the green button on ${PI.host}.${PI.buttons&&PI.buttons!=='none'?'':' (No buttons found on the Pi.)'}`;
+  (ps&&ps.msg?ps.msg+(/[.…]$/.test(ps.msg)?' ':'. '):'')+`Press Start run, or the green button on ${PI.host}. Hold the red button for 2 seconds to mark an incident.${PI.buttons&&PI.buttons!=='none'?'':' (No buttons found on the Pi.)'}`;
+ $('incBtn').setAttribute('aria-disabled',String(!PI.on||!!inc));
  $('lgGo').setAttribute('aria-disabled',String(!PI.on||!!on));$('lgStop').setAttribute('aria-disabled',String(!on));
  $('lgSeeP').hidden=!(ps&&!on&&ps.msg&&ps.msg.startsWith('Saved'))}
 $('lgGo').addEventListener('click',()=>{if(!PI.on){$('lgT').textContent='Open Martini from the Pi (http://pizero2.local:8080) to log runs.';return}piPost('/api/log/start')});
 $('lgStop').addEventListener('click',()=>piPost('/api/log/stop'));
 $('lgSee').addEventListener('click',()=>{let i=-1;RUNS.forEach((r,k)=>{if(r.pid)i=k});if(i<0)return;stop();sel=i;pos=0;list();detail();location.hash='#runs'});
 setInterval(logUI,250);
+
+// ---- incidents: report one, and look back at the black box
+$('incBtn').addEventListener('click',async()=>{if(!PI.on){$('lgT').textContent='Open Martini from the Pi to report an incident, or hold the red button on the Pi for 2 seconds.';return}
+ const r=await piPost('/api/incident');if(r&&r.msg)$('lgT').textContent=r.msg});
+let INC=[];try{INC=JSON.parse(localStorage.getItem('cf04inc')||'[]')}catch(e){}
+const IKIND=['Spin','Off','Contact','Mechanical','Red flag','Other'],ISRC={button:'Red button',app:'Reported on the phone',impact:'Impact',spin:'Spin'};
+function incTitle(x){return `${ISRC[x.source]||'Incident'}${x.corner?' · '+x.corner+' · '+x.dist+' m':x.during==='run'?'':' · '+(x.during==='idle'?'in the paddock':x.during)}`}
+function incList(){$('incCard').hidden=!INC.length&&!PI.on;
+ $('incList').innerHTML=INC.length?INC.map((x,k)=>`<div class="inc"><button class="inch" type="button" data-k="${k}" aria-expanded="false"><span><b style="font-weight:600">${esc(incTitle(x))}</b><br><span class="lab">${new Date(x.when).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${x.detail?' · '+esc(x.detail):''}${x.note&&x.note.kind?' · '+esc(x.note.kind):''}</span></span><span class="tag" style="background:var(--amber)">${x.source==='impact'||x.source==='spin'?'Sensor':'Marked'}</span></button><div class="incd" id="incd${k}" hidden></div></div>`).join(''):'<p class="lab">None so far. Hold the red button for 2 seconds, or tap Report incident on Live, and the black box is kept.</p>'}
+function tsChart(svg,xs,ys,o){const W=svg.clientWidth||320,H=64,pl=40,k=v=>Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':Math.round(v),pr=6,pt=4,pb=14,w=W-pl-pr,h=H-pt-pb,x0=xs[0],x1=Math.max(xs[xs.length-1],x0+1);
+ const v=ys.filter(y=>y!=null),mx=o.max!=null?o.max:Math.max(1,...v),mn=o.min!=null?o.min:Math.min(0,...v),X=t=>pl+(t-x0)/(x1-x0)*w,Y=y=>pt+h-(y-mn)/((mx-mn)||1)*h;
+ let d='';xs.forEach((t,i)=>{if(ys[i]==null)return;d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(ys[i]).toFixed(1)});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<line x1="${pl}" x2="${W-pr}" y1="${Y(mn)}" y2="${Y(mn)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(mx)+9}" text-anchor="end" font-size="10" fill="var(--muted)">${k(mx)}</text><text x="${pl-5}" y="${Y(mn)}" text-anchor="end" font-size="10" fill="var(--muted)">${k(mn)}</text><line x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H-pb}" stroke="var(--amber)" stroke-width="2"/><path d="${d}" fill="none" stroke="${o.col}" stroke-width="1.8"/><text x="${X(0)+4}" y="${H-3}" font-size="10" fill="var(--amber)">incident</text><text x="${pl}" y="${H-3}" font-size="10" fill="var(--muted)">${Math.round(x0)}s</text>`}
+function incOpen(k){const x=INC[k],el=$('incd'+k),c=n=>x.cols.indexOf(n),rows=x.rows.filter(r=>r[0]>=-30);
+ const n=x.note||{};
+ el.innerHTML=`<div class="tsl">Speed (mph)</div><svg class="ts" id="ts${k}a"></svg><div class="tsl">Revs</div><svg class="ts" id="ts${k}b"></svg><div class="tsl">G-force (g)</div><svg class="ts" id="ts${k}c"></svg><div class="tsl">Turning (°/s)</div><svg class="ts" id="ts${k}d"></svg>
+  <div class="tsl" style="margin-top:12px">What happened</div><div class="chips" id="ik${k}">${IKIND.map(t=>`<button type="button" aria-pressed="${n.kind===t}">${t}</button>`).join('')}</div>
+  <label class="nl">Damage<input id="idm${k}" value="${esc(n.damage||'')}" placeholder="Front wing, left front wheel…" autocomplete="off"></label>
+  <label class="nl">Notes<textarea id="int${k}" rows="2" placeholder="What he said, what the marshals said…">${esc(n.notes||'')}</textarea></label>
+  <p style="margin:0"><button class="btn rmv" type="button" id="idel${k}">Delete</button> <span class="lab" id="isv${k}"></span></p>`;
+ const xs=rows.map(r=>r[0]);
+ tsChart($(`ts${k}a`),xs,rows.map(r=>r[c('mph')]),{col:'var(--indigo)',min:0});tsChart($(`ts${k}b`),xs,rows.map(r=>r[c('rpm')]),{col:'var(--teal)',min:0});
+ tsChart($(`ts${k}c`),xs,rows.map(r=>r[c('peak_g')]),{col:'var(--bad)',min:0});tsChart($(`ts${k}d`),xs,rows.map(r=>r[c('yaw_dps')]==null?null:Math.abs(r[c('yaw_dps')])),{col:'var(--amber)',min:0});
+ let t=0;const save=()=>{const kb=$('ik'+k).querySelector('[aria-pressed=true]');x.note={kind:kb?kb.textContent:'',damage:$('idm'+k).value.trim(),notes:$('int'+k).value.trim(),t:String(Date.now())};
+  try{localStorage.setItem('cf04inc',JSON.stringify(INC.slice(0,10)))}catch(e){}$('isv'+k).textContent='Saving…';clearTimeout(t);t=setTimeout(async()=>{const r=await piPost('/api/incidents/note',{id:x.id,note:x.note});$('isv'+k).textContent=r&&r.ok?'Saved':PI.on?'Not saved':'Saved on this phone only'},500)};
+ $('ik'+k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';$('ik'+k).querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b&&on));save()});
+ $('idm'+k).addEventListener('input',save);$('int'+k).addEventListener('input',save);
+ $('idel'+k).addEventListener('click',async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';return}
+  if(!PI.on){$('isv'+k).textContent='Open Martini from the Pi to delete it.';return}const r=await piPost('/api/incidents/delete',{id:x.id});if(r&&r.ok)loadInc()})}
+$('incList').addEventListener('click',e=>{const b=e.target.closest('.inch');if(!b)return;const k=+b.dataset.k,el=$('incd'+k),open=el.hidden;el.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open)incOpen(k)});
+async function loadInc(){try{INC=await (await fetch('/api/incidents',{cache:'no-store'})).json();try{localStorage.setItem('cf04inc',JSON.stringify(INC.slice(0,10)))}catch(e){}incList()}catch(e){}}
+
+// ---- motion sensor settings
+function imuUI(){const has=PI.on&&PI.motion&&PI.motion!=='none';
+ $('imuT').textContent=!PI.on?'Open Martini from the Pi to set up the motion sensor.':has?`Found: ${PI.motion}. Marks an incident by itself on a big impact or a spin.`:'No motion sensor found on the Pi. It looks for an LSM6 board (LSM6DS3TR-C, LSM6DSOX or LSM6DSO32) on the I2C pins.';
+ document.querySelectorAll('#imuF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.imuF));
+ document.querySelectorAll('#imuA button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='1')===S.imuA));
+ $('imuG').value=S.imuG;$('imuGo').textContent=(+S.imuG).toFixed(1)+' g';$('imuY').value=S.imuY;$('imuYo').textContent=S.imuY+' °/s'}
+$('imuF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.imuF=b.dataset.f;save();imuUI();piSettings()});
+$('imuA').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.imuA=b.dataset.a==='1';save();imuUI();piSettings()});
+$('imuG').addEventListener('input',e=>{S.imuG=+e.target.value;save();imuUI();piSettings()});
+$('imuY').addEventListener('input',e=>{S.imuY=+e.target.value;save();imuUI();piSettings()});
+$('imuL').addEventListener('click',async()=>{const r=await piPost('/api/imu/level');$('imuT').textContent=r&&r.ok?'Levelling: keep the car still for a second…':'No motion sensor to level.';setTimeout(imuUI,2500)});
+
 
 let water=46,tick=0;
 function live(){tick++;let blip,rpm,batt,air,thr,gearT='N';const ps=PI.on&&PI.state;
@@ -638,6 +705,8 @@ function live(){tick++;let blip,rpm,batt,air,thr,gearT='N';const ps=PI.on&&PI.st
  $('lstat').textContent=hot?'Too hot':ready?'Ready to run':'Warming up';$('lstat').style.color=col;
  $('lnote').textContent=ready?(hot?'Above '+S.w1+'°C':'Water above '+S.w2+'°C'):'Ready to run at '+S.w2+'°C';
  $('lr').textContent=rpm.toLocaleString();$('lrb').style.width=rpm/115+'%';$('lt').textContent=thr;$('ltb').style.width=thr+'%';
+ {const g=ps&&ps.g;$('lgf').textContent=g?g.gt.toFixed(1):'--';$('lyw').textContent=g?Math.round(Math.abs(g.yaw)):'--';
+  $('ig').textContent=g?g.gt.toFixed(2):'--';$('iy').textContent=g?Math.round(g.yaw):'--';$('ilat').textContent=g?g.lat.toFixed(2):'--';$('ilon').textContent=g?g.lon.toFixed(2):'--'}
  $('lb').textContent=batt.toFixed(1);$('lb').style.color=batt<S.w3?'var(--bad)':'';$('la').textContent=air;$('lc').textContent=ps?Math.round(PI.rate):96+Math.round(Math.random()*8)}
 setInterval(live,250);
 
@@ -698,7 +767,7 @@ $('mark').addEventListener('click',intro);
 const PI={on:false,host:'',lights:'',state:null,rate:0,n:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function piPost(path,body){if(!PI.on)return Promise.resolve(null);return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(r=>r.json()).catch(()=>null)}
-let setT=0;function piSettings(){clearTimeout(setT);setT=setTimeout(()=>piPost('/api/settings',{s1:S.s1,s2:S.s2,bright:S.br/100,pattern:S.pat,per_gear:S.pg,gears:S.sg}),150)}
+let setT=0;function piSettings(){clearTimeout(setT);setT=setTimeout(()=>piPost('/api/settings',{s1:S.s1,s2:S.s2,bright:S.br/100,pattern:S.pat,per_gear:S.pg,gears:S.sg,imu_fwd:S.imuF,imu_g:S.imuG,imu_yaw:S.imuY,imu_always:S.imuA}),150)}
 const VIA={wifi:'home Wi-Fi',hotspot:'the Martini hotspot',usb:'the USB cable',local:'this computer'};
 async function loadLogs(){if(!PI.on)return;try{const L=await (await fetch('/api/logs',{cache:'no-store'})).json();$('logsCard').hidden=false;
  $('logs').innerHTML=L.length?L.slice(0,30).map(l=>`<div class="log"><span><b style="font-weight:600">${esc(l.name.replace(/^\d{4}-\d\d-\d\d_\d{6}_/,'').replace(/\.csv$/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()))}</b><br><span class="lab num">${new Date(l.time*1000).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${(l.size/1024).toFixed(1)} KB</span></span><a href="/logs/${encodeURIComponent(l.name)}" download>Download</a></div>`).join(''):'<p class="lab">No runs saved yet. Play a replay and the Pi saves it, as it will when logging from the car.</p>';
@@ -708,18 +777,18 @@ function linked(on){$('conn').classList.toggle('live',on);$('connT').textContent
 async function findPi(){
  if(!/^https?:$/.test(location.protocol)||/github\.io$|claude\.ai$|claudeusercontent/.test(location.hostname))return;
  try{const r=await fetch('/api/hello',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.app!=='martini')return;
-  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;PI.buttons=j.buttons;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);if(j.pattern)S.pat=j.pattern;if('per_gear' in j)S.pg=!!j.per_gear;if(Array.isArray(j.gears)&&j.gears.length===4)S.sg=j.gears.map(Number);save();setup();linked(true);PI.via=j.via;
+  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;PI.buttons=j.buttons;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);if(j.pattern)S.pat=j.pattern;if('per_gear' in j)S.pg=!!j.per_gear;if(Array.isArray(j.gears)&&j.gears.length===4)S.sg=j.gears.map(Number);if(j.imu_fwd)S.imuF=j.imu_fwd;if(j.imu_g)S.imuG=+j.imu_g;if(j.imu_yaw)S.imuY=+j.imu_yaw;S.imuA=!!j.imu_always;PI.motion=j.motion||'none';save();setup();linked(true);PI.via=j.via;
   $('viaT').textContent=`Connected to ${PI.host} over ${VIA[j.via]||'the network'}.`;document.querySelectorAll('.way').forEach(w=>w.classList.toggle('now',w.dataset.via===j.via));loadLogs();setInterval(loadLogs,15000);
   const es=new EventSource('/api/events');let last=performance.now();
-  loadPiRuns();loadPiNotes();
-  es.onmessage=e=>{PI.state=JSON.parse(e.data);PI.n++;if(PI.state.runs&&PI.state.runs!==PI.runsRev){const first=!PI.runsRev;PI.runsRev=PI.state.runs;if(!first)loadPiRuns()}const now=performance.now();if(now-last>1000){PI.rate=PI.n*1000/(now-last);PI.n=0;last=now}
+  loadPiRuns();loadPiNotes();loadInc();imuUI();
+  es.onmessage=e=>{PI.state=JSON.parse(e.data);PI.n++;if(PI.state.inc&&PI.state.inc!==PI.incRev){const f=!PI.incRev;PI.incRev=PI.state.inc;if(!f)loadInc()}if(PI.state.runs&&PI.state.runs!==PI.runsRev){const first=!PI.runsRev;PI.runsRev=PI.state.runs;if(!first)loadPiRuns()}const now=performance.now();if(now-last>1000){PI.rate=PI.n*1000/(now-last);PI.n=0;last=now}
    if(PI.state.mode==='replay'&&!playing&&PI.state.run&&$('v-live').classList.contains('on')){}};
   es.onerror=()=>{linked(false);PI.state=null};es.onopen=()=>linked(true);
  }catch(e){}}
 $('br').addEventListener('input',e=>{S.br=+e.target.value;$('bro').textContent=S.br+'%';save();piSettings()});
 $('test').addEventListener('click',()=>{if(PI.on)piPost('/api/test');else{$('lightsT').textContent='Open Martini from the Pi (http://pizero2.local:8080) to test the real lights.'}
  let k=0;const t=setInterval(()=>{$('pv').value=S.s1+(S.s2-S.s1)*k/10;$('pvo').textContent=Math.round(+$('pv').value).toLocaleString()+' rpm';leds();if(++k>13){clearInterval(t)}},120)});
-findPi();
+findPi();incList();imuUI();
 // works with no signal: once opened on the GitHub page, the phone keeps a copy (needs https, so not when served by the Pi)
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai$|claudeusercontent/.test(location.hostname)){
  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('media/wiscombe-onboard.mp4')).then(h=>{$('offT').textContent=h?'Ready to use with no signal.':'Saving a copy for use with no signal…'}).catch(()=>{})}

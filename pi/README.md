@@ -116,6 +116,20 @@ When you plug the Pi in there, it joins that network by itself, and Martini is a
 - No car yet, so each run is a demo: his onboard run, a little different corner by corner each time. On the car the same buttons will log the real CAN data.
 - Saved runs live in `~/martini/pi/runs/`, notebook pages in `~/martini/pi/notes.json` (neither goes to GitHub). Remove a run from its page in Runs.
 
+## Incidents and the black box
+
+- The Pi keeps the last 72 seconds of everything (speed, revs, throttle, gear, water, battery, g-force, turning) all the time.
+- **Hold the red button for 2 seconds**, tap **Report incident** on Live, or let the motion sensor spot an impact or a spin: the lights flash amber for five seconds while it records the aftermath, then it saves the minute before and the five seconds after. If a run was being logged, it stops and keeps that as a log file too.
+- Incidents appear in **Runs → Incidents** with charts and a page to note what happened. They're kept in `~/martini/pi/incidents/` (not sent to GitHub).
+
+### The motion sensor
+
+1. Turn on I²C (the switch-over script does this; or `sudo raspi-config nonint do_i2c 0`), then reboot.
+2. Wire the board: VIN → pin 1 (3.3V), GND → pin 9, SDA → pin 3, SCL → pin 5.
+3. `sudo systemctl restart martini`. The log should say `motion sensor: LSM6DSOX/DSO32 at 0x6A` (or similar): `journalctl -u martini -n 5`.
+4. In **Setup → Motion sensor**: choose which printed arrow points forward, then **Level it** with the board still and flat.
+5. To try it without a board: `python3 pi/martini_pi.py --no-leds --motion fake-spin` pretends a spin 18 seconds into each run (`fake-impact` for a hit).
+
 ## Downloading runs
 
 The Runs screen shows a **Logs on the car** card when Martini is opened from the Pi. Each saved run downloads as a CSV file (distance, time, speed, RPM, gear, throttle), or **Download all** gets a zip. In the prototype the Pi saves each replay it plays, so the downloads can be shown. On the car, the CAN logger writes the same files.

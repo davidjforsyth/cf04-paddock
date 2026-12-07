@@ -4,3 +4,4 @@ pi/logs/
 pi/runs/
 pi/notes.json
 *.tmp
+pi/incidents/

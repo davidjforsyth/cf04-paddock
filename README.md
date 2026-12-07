@@ -41,6 +41,7 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | **Onboard video** | A run with a video shows it above the map, in step with the replay: scrub and it follows. Sound is off until you tap it. A run without one just shows the map with his position on the hill. His GoPro clip comes with the **Onboard video** run. |
 | **His own video** | After a run, Andrew taps **Add his video for this run** and picks the GoPro clip. Martini listens to the engine, matches the revs to the run and lines the video up by itself. It stays on that phone or laptop and is never uploaded. |
 | **Logging a run** | **Live** has big **Start run** and **Stop** buttons, and on the Pi a **green button starts** and a **red button stops**. At the finish it saves by itself and the run **appears in the Runs list** a moment later, on every phone linked to the Pi. Until it's on the car, a logged run is a demo: Andrew's onboard run, a bit quicker or slower corner by corner, played on the lights as if he were driving. |
+| **Incidents** | **Hold the red button for 2 seconds**, or tap **Report incident** on Live, and Martini keeps the **black box**: the minute before and five seconds after (speed, revs, throttle, g-force, turning), with where on the hill it happened. With the motion sensor fitted it **marks impacts and spins by itself**. Each incident gets a page: what happened (spin, off, contact, mechanical, red flag), damage and notes. |
 | **Where the time went** | Corner by corner against the ghost run: time gained (green) or lost (red) at the launch, Wis, Bunny's, the Gate, the Esses, Sawbench and Martini, with the slowest speed through each. Tap a corner to jump the replay there. |
 | **Notebook** | One page for each run: tyre pressures, weather, air temperature, track, setup changes and how it felt. Kept on the phone and on the Pi. |
 | **No signal needed** | Add it to the iPhone home screen from Safari and it keeps a copy, video included, so it works in the paddock with no signal. |
@@ -222,6 +223,21 @@ The **Dash** tab is the design, playing his real run: open it, pick a run, press
 - His existing shift light and gear display can stay as they are, or be replaced by this.
 - **Andrew's choice:** a separate LED strip up in his line of sight (on the scuttle, about where the gear digit sits), rather than the lights on his current unit down by the wheel. 10 bright APA102 LEDs at 144 per metre (about 7 cm), in a slim channel with a diffuser, on GPIO 5/6 (`--pins 5,6`) with a 74AHCT125 to lift the signal to 5V over the 1–1.5 m of cable.
 
+### The motion sensor (accelerometer and gyro)
+
+Any of these small boards from the ST **LSM6** family works, and Martini finds it by itself (no extra software):
+
+| Board | Range | Price |
+|---|---|---:|
+| **Adafruit LSM6DSOX** ⭐ (ADA4438) | ±16 g, ±2000 °/s | £11.40 |
+| Adafruit LSM6DS3TR-C (ADA4503) | ±16 g, ±2000 °/s | £9.60 |
+| Adafruit LSM6DSO32 (ADA4692) | **±32 g**, ±2000 °/s: measures a big crash without topping out | about $12.50 |
+
+- **Wiring (I²C, four wires):** VIN → 3.3V (pin 1), GND → ground (pin 9), SDA → GPIO 2 (pin 3), SCL → GPIO 3 (pin 5). A STEMMA QT to female-socket lead saves soldering. These pins are free alongside the CAN board, the buttons and the gear-sensor ADC.
+- **Mounting:** bolted firmly to the chassis, flat, near the middle of the car, not on anything that flexes. In Setup, say which printed arrow points forward, then **Level it** with the car still (once is enough).
+- **What it marks:** an **impact** above 5 g for 20 ms, or a **spin** above 120 °/s for 0.3 s. The tightest hairpin at walking-pace-plus turns at about 50 °/s, so normal driving won't set it off. Both limits can be changed in Setup. It watches during runs only, unless you set it to all the time.
+- Later, the same board can show cornering and braking g in the replays.
+
 ### Power and start-up (switched off on the start line)
 
 Cars sit in the queue and on the line with the engine off, so Martini has to cope with being switched off and on, from a small motorbike battery.
@@ -270,6 +286,8 @@ Andrew's car already has a shift light and a gear display, so those stay as futu
 - [ ] Decode the stream: RPM, gear, water temperature, throttle, battery
 - [x] Start and stop logging from the phone or the green and red buttons; runs appear in the list by themselves
 - [ ] Swap the demo source in `martini_pi.py` for the real CAN feed, so the runs it logs are real
+- [x] Incidents: red-button hold, Report incident, black box, automatic impact and spin detection
+- [ ] Fit the motion sensor and check the limits on a real run
 - [ ] Bright shift-light bar for the cockpit
 - [ ] GPS, so replays line up with the real distance up the hill
 - [ ] Confirm the Split 1 position (about 450 m from his onboard video)
