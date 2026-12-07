@@ -235,7 +235,7 @@ Any of these small boards from the ST **LSM6** family works, and Martini finds i
 
 - **Wiring (I²C, four wires):** VIN → 3.3V (pin 1), GND → ground (pin 9), SDA → GPIO 2 (pin 3), SCL → GPIO 3 (pin 5). A STEMMA QT to female-socket lead saves soldering. These pins are free alongside the CAN board, the buttons and the gear-sensor ADC.
 - **Mounting:** bolted firmly to the chassis, flat, near the middle of the car, not on anything that flexes. In Setup, say which printed arrow points forward, then **Level it** with the car still (once is enough).
-- **What it marks:** an **impact** above 5 g for 20 ms, or a **spin** above 120 °/s for 0.3 s. The tightest hairpin at walking-pace-plus turns at about 50 °/s, so normal driving won't set it off. Both limits can be changed in Setup. It watches during runs only, unless you set it to all the time.
+- **What it marks:** an **impact** above 5 g for 20 ms, or a **spin** above 120 °/s for 0.3 s. Sawbench, the tightest hairpin, turns the car at about 50 °/s, so normal driving won't set it off. Both limits can be changed in Setup. It watches during runs only, unless you set it to all the time.
 - Later, the same board can show cornering and braking g in the replays.
 
 ### Power and start-up (switched off on the start line)
