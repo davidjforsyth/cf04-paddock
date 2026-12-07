@@ -103,14 +103,19 @@ Prices checked **6 December 2026**, including VAT, mostly from The Pi Hut, Waves
 
 | Part | Notes | Price |
 |---|---|---:|
-| Raspberry Pi Zero 2 W (with header), Blinkt!, green and red buttons, breadboard, jumper wires | Already got | ~~owned~~ |
-| **Pimoroni Mini Black HAT Hack3r**, fully assembled | The Blinkt! sits on it and every pin is still free for the buttons and the sensor. No soldering | £13.20 |
+| Raspberry Pi Zero 2 W (with header), Blinkt!, green and red buttons, breadboard, jumper wires, Mini Black HAT Hack3r kit | Already got | ~~owned~~ |
 | **Adafruit LSM6DS3TR-C** motion sensor (STEMMA QT) | Impacts and spins. The LSM6DSOX (£11.40) works the same | £9.60 |
 | **STEMMA QT to male jumper lead** | Plugs the sensor straight into the breadboard, so its header pins don't need soldering | £0.80 |
 | **USB-C (female) to micro-USB (male) adapter**, data/OTG (Goobay 55553 or similar) | Into the Zero's **USB** port (not PWR), so any USB-C cable connects a phone or laptop. Charge-only ones won't work | *est.* £3–5 |
-| **New spend** | | **≈ £27–29** |
+| *Optional now:* **Waveshare Isolated RS485 CAN HAT (B)** | Needed for the car. On the bench it can only check itself (there's no car to listen to). It covers the Pi's pins, so with it fitted everything else goes through the Hack3r | £21.20 |
+| **New spend** | | **≈ £14–15**, or **≈ £35–37** with the CAN board |
 
-Bench wiring: Blinkt! on the Hack3r; green button GPIO 17 → GND, red GPIO 27 → GND; sensor red → 3V3, black → GND, blue (SDA) → GPIO 2, yellow (SCL) → GPIO 3.
+**No-solder bench wiring (without the Hack3r):** use female-to-male jumpers from the Pi's pins.
+- **Blinkt!** (the male ends push into its sockets): 5V pin 2 → Blinkt pin 2, GND pin 6 → Blinkt pin 6, **GPIO 5** (pin 29) → Blinkt pin 16 (data), **GPIO 6** (pin 31) → Blinkt pin 18 (clock). Start Martini with `--pins 5,6`. Using 5 and 6 instead of the Blinkt!'s usual 23 and 24 means it won't clash with the CAN board later.
+- **Buttons:** green GPIO 17 (pin 11) and red GPIO 27 (pin 13), each to GND (pin 9 or 14) through the breadboard.
+- **Sensor:** red → 3.3V (pin 1), black → GND, blue (SDA) → GPIO 2 (pin 3), yellow (SCL) → GPIO 3 (pin 5).
+
+**With the CAN board:** it sits on the Hack3r's HAT socket and the Hack3r's labelled pins take the jumpers above. The Hack3r kit needs its headers soldered (straightforward through-hole, about an evening); or the assembled one is £13.20.
 
 ### Option B: in the car, the Pi does everything ⭐ recommended
 
