@@ -99,15 +99,18 @@ Once the Pi is logging from the car, the match will be against his real revs for
 
 Prices checked **6 December 2026**, including VAT, mostly from The Pi Hut, Waveshare, SK Pang, Sealey and PriceSpy. They change, so treat them as a guide. *Est.* means an estimate for a generic part.
 
-### Option A: bench demo (what's running now)
+### Option A: bench demo (breadboard, no soldering)
 
 | Part | Notes | Price |
 |---|---|---:|
-| Raspberry Pi Zero 2 W | Already got | ~~£14.40~~ |
-| Pimoroni Blinkt! | Already got (8 LEDs, stands in for the shift lights) | ~~owned~~ |
-| SanDisk High Endurance microSD, 32GB | Built for constant writing | £9–11 |
-| USB-C (female) to micro-USB (male) adapter | Plugs into the Zero's **USB** port (the middle one, not PWR), so any USB-C cable connects a phone or laptop. Get one sold for **data / OTG**: charge-only ones won't work | *est.* £5 |
-| **New spend** | | **≈ £15** |
+| Raspberry Pi Zero 2 W (with header), Blinkt!, green and red buttons, breadboard, jumper wires | Already got | ~~owned~~ |
+| **Pimoroni Mini Black HAT Hack3r**, fully assembled | The Blinkt! sits on it and every pin is still free for the buttons and the sensor. No soldering | £13.20 |
+| **Adafruit LSM6DS3TR-C** motion sensor (STEMMA QT) | Impacts and spins. The LSM6DSOX (£11.40) works the same | £9.60 |
+| **STEMMA QT to male jumper lead** | Plugs the sensor straight into the breadboard, so its header pins don't need soldering | £0.80 |
+| **USB-C (female) to micro-USB (male) adapter**, data/OTG (Goobay 55553 or similar) | Into the Zero's **USB** port (not PWR), so any USB-C cable connects a phone or laptop. Charge-only ones won't work | *est.* £3–5 |
+| **New spend** | | **≈ £27–29** |
+
+Bench wiring: Blinkt! on the Hack3r; green button GPIO 17 → GND, red GPIO 27 → GND; sensor red → 3V3, black → GND, blue (SDA) → GPIO 2, yellow (SCL) → GPIO 3.
 
 ### Option B: in the car, the Pi does everything ⭐ recommended
 
