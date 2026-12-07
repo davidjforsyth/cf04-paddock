@@ -1,3 +1,6 @@
 pi/settings.json
 __pycache__/
 pi/logs/
+pi/runs/
+pi/notes.json
+*.tmp

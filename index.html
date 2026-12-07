@@ -6,6 +6,7 @@
 <title>Martini</title>
 <meta name="apple-mobile-web-app-title" content="Martini">
 <meta name="theme-color" content="#0F2E23">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -108,6 +109,12 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
     <div style="margin-top:14px"><span class="pill" style="background:var(--indigo)">Wiscombe Park</span> <span class="pill" style="background:var(--muted)">Saturday</span></div></div>
   </div>
  </div>
+ <div class="card" id="logCard"><h2>Run logging</h2>
+  <p class="lgnow" id="lgNow">Ready</p>
+  <div class="lgrow"><button class="lgb go" id="lgGo" type="button"><i></i>Start run</button><button class="lgb st" id="lgStop" type="button"><i></i>Stop</button></div>
+  <p class="lab" id="lgT"></p>
+  <p id="lgSeeP" hidden><button class="btn" id="lgSee" type="button">See it in Runs</button></p>
+ </div>
  <div class="card"><h2>Right now</h2>
   <div class="stats">
    <div class="stat"><span class="lab">RPM</span><b class="num" id="lr">--</b><div class="bar"><i id="lrb"></i></div></div>
@@ -178,6 +185,19 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 input[type=range]{width:100%;height:44px;accent-color:var(--indigo)}
 select{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .btn{min-height:44px;border-radius:999px;border:0;background:var(--indigo);color:#fff;padding:0 18px;font-weight:600;cursor:pointer}
+.lgrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.lgb{min-height:64px;border-radius:16px;border:0;font:700 18px/1.1 inherit;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.lgb i{width:14px;height:14px;border-radius:50%;background:#fff;opacity:.9}.lgb.st i{border-radius:3px}
+.lgb.go{background:#1f9d55}.lgb.st{background:#d64545}.lgb[aria-disabled=true]{opacity:.4}
+.lgnow{font-size:15px;font-weight:600;margin:0 0 4px}
+.cr{display:grid;grid-template-columns:8em 1fr 4.4em;gap:12px;align-items:center;padding:9px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.cr .lab{font-size:12px}.cbar{position:relative;height:12px;background:var(--track);border-radius:6px}
+.cbar i{position:absolute;top:0;bottom:0;border-radius:6px}.cbar::after{content:'';position:absolute;left:calc(50% - 1px);top:-4px;bottom:-4px;width:2px;background:var(--muted);opacity:.6}
+.tyres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
+.tyres label,.nl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.tyres input,.nl input,.nl textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box}
+.nl textarea{resize:vertical}.notesgrid{display:grid;gap:0 16px}@media (min-width:900px){.notesgrid{grid-template-columns:1fr 1fr}}
+.rmv{background:none;border:1px solid var(--bad);color:var(--bad)}
 </style>
 <section class="view" id="v-runs" aria-label="Runs">
  <div class="runs" id="rlist"></div>
@@ -210,9 +230,23 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   <div class="lab">Throttle</div><div class="fig sm"><svg id="ct" role="img" aria-label="Throttle against distance"></svg></div>
  </div>
  </div>
+ <div class="card" id="cornCard"><h2>Where the time went</h2><p class="lab" id="cornSub" style="margin:0 0 6px"></p><div id="corn"></div></div>
  <div class="card" id="logsCard" hidden><div class="rp-top"><h2>Logs on the car</h2><a class="btn" id="zip" href="/logs.zip" download style="display:inline-grid;place-items:center;text-decoration:none">Download all</a></div><p class="lab" style="margin:0 0 6px">Saved on the Pi. Download over Wi-Fi, the hotspot or the USB cable.</p><div class="logs" id="logs"></div></div>
  <div class="card"><h2>This run</h2><div class="stats" id="rstats"></div><p class="lab" style="margin:10px 0 0">Times and splits are from the official timing (the onboard run's are measured off the video). * Worked out from his onboard video, so only a guide.</p></div>
- <p><button class="btn" id="copy">Copy run as CSV</button> <span class="lab" id="copied"></span></p>
+ <p><button class="btn" id="copy">Copy run as CSV</button> <button class="btn rmv" id="rmv" type="button" hidden>Remove this run</button> <span class="lab" id="copied"></span></p>
+ <div class="card" id="noteCard"><div class="rp-top"><h2>Notebook</h2><span class="lab" id="noteSaved"></span></div>
+  <p class="lab" id="noteFor" style="margin:0 0 8px"></p>
+  <div class="notesgrid"><div>
+   <span class="lab">Tyre pressures (psi)</span>
+   <div class="tyres"><label>Front left<input id="n_fl" inputmode="decimal" autocomplete="off"></label><label>Front right<input id="n_fr" inputmode="decimal" autocomplete="off"></label><label>Rear left<input id="n_rl" inputmode="decimal" autocomplete="off"></label><label>Rear right<input id="n_rr" inputmode="decimal" autocomplete="off"></label></div>
+   <div class="row" style="border:0;padding:4px 0 10px"><span>Weather</span><span class="seg" id="n_weather"><button data-w="dry" type="button">Dry</button><button data-w="damp" type="button">Damp</button><button data-w="wet" type="button">Wet</button></span></div>
+   <label class="nl">Air temperature (°C)<input id="n_air" inputmode="decimal" autocomplete="off"></label>
+  </div><div>
+   <label class="nl">Track<input id="n_track" placeholder="Rubbered in, leaves at Sawbench…" autocomplete="off"></label>
+   <label class="nl">Setup changes<textarea id="n_setup" rows="2" placeholder="Rears +0.5 psi, wing one hole up…"></textarea></label>
+   <label class="nl">How it felt<textarea id="n_felt" rows="2" placeholder="Great launch, understeer into Sawbench…"></textarea></label>
+  </div></div>
+ </div>
 </section>
 
 <style>
@@ -313,6 +347,7 @@ select{min-height:40px;border-radius:999px;border:1px solid var(--line);backgrou
   </div>
  </div>
  <p class="lab">When Martini is opened from the Pi, shift-light changes go straight to the Blinkt! lights.</p>
+<div class="card"><h2>Use it with no signal</h2><p class="lab" style="margin:0">Open Martini's web page on the iPhone in Safari, tap Share, then <b>Add to Home Screen</b>. It then opens like an app and works in the paddock with no signal, video included. Opened from the Pi, it needs no internet anyway. <span id="offT"></span></p></div>
 </section>
 </main>
  <nav aria-label="Views">
@@ -353,9 +388,11 @@ const RUNS=[
  {name:'Timed run 2',day:'Event',T:[2.42,17.90,36.95]},
  {name:'Onboard video',day:'Video',T:OB,video:true}
 ].map(r=>Object.assign(r,fit(r.T)));
-const TIMED=RUNS.filter(r=>!r.video);
-const bestI=RUNS.reduce((b,r,i)=>!r.video&&r.time<RUNS[b].time?i:b,0);
-const SEC=[Math.min(...TIMED.map(r=>r.launch)),Math.min(...TIMED.map(r=>r.split-r.launch)),Math.min(...TIMED.map(r=>r.time-r.split))],IDEAL=SEC[0]+SEC[1]+SEC[2];
+// best run, and the best possible from his best sections: real timed runs only (not the video or demo runs)
+let TIMED,bestI,SEC,IDEAL;
+function recalc(){TIMED=RUNS.filter(r=>!r.video&&!r.demo);bestI=RUNS.indexOf(TIMED.reduce((b,r)=>r.time<b.time?r:b,TIMED[0]));
+ SEC=[Math.min(...TIMED.map(r=>r.launch)),Math.min(...TIMED.map(r=>r.split-r.launch)),Math.min(...TIMED.map(r=>r.time-r.split))];IDEAL=SEC[0]+SEC[1]+SEC[2]}
+recalc();
 let sel=RUNS.findIndex(r=>r.video),cmpI=bestI;
 const spd=m=>S.units==='mph'?m:m*1.609,uu=()=>S.units==='mph'?'mph':'km/h';
 const fmt=t=>t.toFixed(2);
@@ -367,7 +404,7 @@ function views(){const v=(location.hash||'#live').slice(1);const ok=['live','run
 addEventListener('hashchange',views);
 
 function list(){
- $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}${r.video?'<span class="tag" style="background:var(--indigo)">Video</span>':''}<br><span class="lab num">Launch ${r.launch.toFixed(2)} · Split ${r.split.toFixed(2)}</span></span><span></span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
+ $('rlist').innerHTML=RUNS.map((r,i)=>`<div class="run${i===sel?' on':''}"><button class="sel" data-i="${i}" aria-pressed="${i===sel}"><span><b style="font-weight:600">${r.name}</b>${i===bestI?'<span class="tag">Best</span>':''}${r.video?'<span class="tag" style="background:var(--indigo)">Video</span>':''}${r.demo?'<span class="tag" style="background:var(--muted)">Demo</span>':''}<br><span class="lab num">Launch ${r.launch.toFixed(2)} · Split ${r.split.toFixed(2)}</span></span><span></span><span class="t num">${fmt(r.time)}s</span></button><button class="play" data-i="${i}" aria-label="Replay ${r.day} ${r.name}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></div>`).join('');
  $('cmp').innerHTML=RUNS.map((r,i)=>`<option value="${i}" ${i===cmpI?'selected':''}>${r.name} · ${fmt(r.time)}${i===bestI?' (best)':''}</option>`).join('');
 }
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();sel=+b.dataset.i;list();detail();
@@ -518,17 +555,78 @@ $('rspeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 [...$('rspeed').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'));
 addEventListener('hashchange',stop);
 function detail(){const r=RUNS[sel],c=RUNS[cmpI],dt=r.time-c.time;pickVideo();
- $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=r.video?'Wiscombe Park · from his GoPro (times measured off the video)':'Wiscombe Park 2025 · Class E2';
+ $('rtitle').textContent=`${r.name} · ${fmt(r.time)}s`;$('rsub').textContent=r.video?'Wiscombe Park · from his GoPro (times measured off the video)':r.pid?`Logged on the Pi · ${new Date(r.when).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${r.demo?' · demo':''}`:'Wiscombe Park 2025 · Class E2';
  $('cmpname').textContent=(cmpI===bestI?'Best · ':'')+c.name+' · '+fmt(c.time)+'s';
+ $('rmv').hidden=!r.pid;$('rmv').textContent='Remove this run';delete $('rmv').dataset.sure;
  const shifts=r.gear.reduce((n,g,i)=>n+(i&&g>r.gear[i-1]?1:0),0);
  const lo=(a,b)=>Math.round(spd(Math.min(...r.mph.slice(a/DS,b/DS)))),hp=lo(570,660),mt=lo(850,905);
  const sg=(a,b)=>(a-b>0?'+':'')+(a-b).toFixed(2);
  const st=[['Run time',fmt(r.time),'s'],['Gap to ghost',sg(r.time,c.time),'s'],['Launch',r.launch.toFixed(2),'s'],['Split 1',r.split.toFixed(2),'s'],['Split 1 to finish',(r.time-r.split).toFixed(2),'s'],['Launch vs ghost',sg(r.launch,c.launch),'s'],['Sawbench minimum*',hp,uu()],['Martini minimum*',mt,uu()]];
  $('rstats').innerHTML=st.map(s=>`<div class="stat"><span class="lab">${s[0]}</span><b class="num">${s[1]}<small>${s[2]}</small></b></div>`).join('');
- drawAll()}
+ corners();noteLoad();drawAll()}
 $('copy').addEventListener('click',()=>{const r=RUNS[sel];const csv='distance_m,time_s,speed_mph,rpm,gear,throttle\n'+r.t.map((t,i)=>[i*DS,t.toFixed(3),r.mph[i].toFixed(1),r.rpm[i],r.gear[i],r.thr[i]].join(',')).join('\n');
  navigator.clipboard.writeText(csv).then(()=>$('copied').textContent='Copied',()=>$('copied').textContent='Copy not allowed here')});
 const ro=new ResizeObserver(()=>{if($('v-runs').classList.contains('on'))drawAll()});ro.observe($('cs'));pos=119;
+
+
+// ---- where the time went, corner by corner, against the ghost run
+const ZONES=[['Launch',0,20,0],['Wis',20,147,65],["Bunny's",147,272,230],['The Gate',272,360,315],['The Esses',360,500,405],['Sawbench',500,737,595],['Martini',737,915,880]];
+function corners(){const r=RUNS[sel],c=RUNS[cmpI];
+ if(r===c){$('cornSub').textContent='This run is also the ghost. Choose a different ghost run above to compare.';$('corn').innerHTML='';return}
+ const T=(run,d)=>timeAt(run,Math.min(N-1,d/DS)),mn=(run,a,b)=>Math.min(...run.mph.slice(Math.floor(a/DS),Math.ceil(b/DS)+1));
+ const rows=ZONES.map(([n,a,b,ap])=>({n,ap,dt:(T(r,b)-T(r,a))-(T(c,b)-T(c,a)),mv:spd(mn(r,a,b)),dv:spd(mn(r,a,b))-spd(mn(c,a,b))}));
+ const mx=Math.max(.05,...rows.map(x=>Math.abs(x.dt))),tot=r.time-c.time,sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+ $('cornSub').textContent=`Against ${c.name} (${fmt(c.time)}s). Green is quicker, red is slower. Tap a corner to see it in the replay.`;
+ $('corn').innerHTML=rows.map(x=>`<button class="cr" type="button" data-d="${x.ap}"><span><b style="font-weight:600">${x.n}</b><br><span class="lab">${x.n==='Launch'?'Off the line':`Slowest ${Math.round(x.mv)} ${uu()} (${Math.round(x.dv)===0?'same':(x.dv>0?'+':'−')+Math.abs(Math.round(x.dv))})`}</span></span><span class="cbar"><i style="${x.dt<0?`right:50%;width:${Math.abs(x.dt)/mx*50}%;background:var(--good)`:`left:50%;width:${x.dt/mx*50}%;background:var(--bad)`}"></i></span><b class="num" style="text-align:right;color:${x.dt<-0.005?'var(--good)':x.dt>0.005?'var(--bad)':'inherit'}">${sg(x.dt)}</b></button>`).join('')+
+  `<p class="lab" style="margin:10px 0 0">Total ${sg(tot)}s.${r.pid||c.pid?'':' The 2025 runs only have three real timing points, so the corners between them are estimates. Logged runs give the real picture.'}</p>`}
+$('corn').addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;stop();pos=Math.min(N-1,+b.dataset.d/DS);update();if(innerWidth<900)$('replay').scrollIntoView({behavior:'smooth',block:'start'})});
+
+// ---- the paddock notebook, one page per run: kept on this phone, and on the Pi when linked
+const NK=['fl','fr','rl','rr','air','track','setup','felt'];let BOOK={};try{BOOK=JSON.parse(localStorage.getItem('cf04notes')||'{}')}catch(e){}
+function noteLoad(){const r=RUNS[sel],n=BOOK[r.name]||{};$('noteFor').textContent=`For ${r.name}. Kept on this ${innerWidth<900?'phone':'computer'}${PI.on?' and on '+PI.host:''}.`;
+ NK.forEach(k=>{const e=$('n_'+k);if(document.activeElement!==e)e.value=n[k]||''});
+ document.querySelectorAll('#n_weather button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===n.weather));$('noteSaved').textContent=''}
+let noteT=0;
+function noteSave(){const r=RUNS[sel],n={t:String(Date.now())};NK.forEach(k=>{const v=$('n_'+k).value.trim();if(v)n[k]=v.slice(0,400)});
+ const w=document.querySelector('#n_weather button[aria-pressed=true]');if(w)n.weather=w.dataset.w;
+ const has=Object.keys(n).length>1;if(has)BOOK[r.name]=n;else delete BOOK[r.name];try{localStorage.setItem('cf04notes',JSON.stringify(BOOK))}catch(e){}
+ $('noteSaved').textContent='Saving…';clearTimeout(noteT);noteT=setTimeout(()=>{piPost('/api/notes',{name:r.name,note:has?n:{}});$('noteSaved').textContent='Saved'},500)}
+NK.forEach(k=>$('n_'+k).addEventListener('input',noteSave));
+$('n_weather').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';
+ document.querySelectorAll('#n_weather button').forEach(x=>x.setAttribute('aria-pressed',x===b&&on));noteSave()});
+async function loadPiNotes(){try{const j=await (await fetch('/api/notes',{cache:'no-store'})).json();
+ for(const[k,v]of Object.entries(j)){const l=BOOK[k];if(!l||(+v.t||0)>(+l.t||0))BOOK[k]=v}
+ for(const[k,v]of Object.entries(BOOK)){if(!j[k]||(+v.t||0)>(+j[k].t||0))piPost('/api/notes',{name:k,note:v})}
+ localStorage.setItem('cf04notes',JSON.stringify(BOOK));noteLoad()}catch(e){}}
+
+// ---- runs logged on the Pi join the list (and stay on this phone for when it isn't linked)
+function piRunObj(j){return{name:j.name,day:j.day||'Logged',T:j.T,t:j.t,mph:j.mph,gear:j.gear,rpm:j.rpm,thr:j.thr,time:j.T[2],launch:j.T[0],split:j.T[1],pid:j.id,demo:!!j.demo,when:j.when}}
+function setPiRuns(arr){const sn=RUNS[sel]&&RUNS[sel].name,cn=RUNS[cmpI]&&RUNS[cmpI].name;if(playing)stop();
+ for(let i=RUNS.length-1;i>=0;i--)if(RUNS[i].pid)RUNS.splice(i,1);
+ (Array.isArray(arr)?arr:[]).forEach(j=>{if(j&&Array.isArray(j.t)&&j.t.length===N&&Array.isArray(j.T))RUNS.push(piRunObj(j))});
+ recalc();const a=RUNS.findIndex(r=>r.name===sn),b=RUNS.findIndex(r=>r.name===cn);sel=a<0?0:a;cmpI=b<0?bestI:b;
+ try{localStorage.setItem('cf04runs',JSON.stringify(arr))}catch(e){}
+ list();detail();idealText();if(DSH.on)dsel()}
+function loadCachedRuns(){try{const a=JSON.parse(localStorage.getItem('cf04runs')||'null');if(a)setPiRuns(a)}catch(e){}}
+async function loadPiRuns(){try{const j=await (await fetch('/api/runs',{cache:'no-store'})).json();setPiRuns(j)}catch(e){}}
+$('rmv').addEventListener('click',async()=>{const r=RUNS[sel];if(!r.pid)return;const b=$('rmv');
+ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove this run'},4000);return}
+ if(!PI.on){$('copied').textContent='Open Martini from the Pi to remove logged runs.';return}
+ const res=await piPost('/api/runs/delete',{id:r.pid});if(res&&res.ok){sel=0;loadPiRuns()}});
+
+// ---- run logging: Start/Stop here, or the green and red buttons on the Pi
+function logUI(){const ps=PI.on&&PI.state,on=ps&&ps.mode==='logging';
+ $('lgNow').textContent=!PI.on?'Not linked to the Pi':on?(ps.el>0?`Logging · ${ps.el.toFixed(1)}s · ${ps.dist} m`:'On the line…'):'Ready';
+ $('lgNow').style.color=on?'#1f9d55':'';
+ $('lgT').textContent=!PI.on?'Open Martini from the Pi to log runs. On the Pi, the green button starts a run and the red one stops it.':
+  on?'Press Stop or the red button to stop early. At the finish it saves by itself.':
+  (ps&&ps.msg?ps.msg+'. ':'')+`Press Start run, or the green button on ${PI.host}.${PI.buttons&&PI.buttons!=='none'?'':' (No buttons found on the Pi.)'}`;
+ $('lgGo').setAttribute('aria-disabled',String(!PI.on||!!on));$('lgStop').setAttribute('aria-disabled',String(!on));
+ $('lgSeeP').hidden=!(ps&&!on&&ps.msg&&ps.msg.startsWith('Saved'))}
+$('lgGo').addEventListener('click',()=>{if(!PI.on){$('lgT').textContent='Open Martini from the Pi (http://pizero2.local:8080) to log runs.';return}piPost('/api/log/start')});
+$('lgStop').addEventListener('click',()=>piPost('/api/log/stop'));
+$('lgSee').addEventListener('click',()=>{let i=-1;RUNS.forEach((r,k)=>{if(r.pid)i=k});if(i<0)return;stop();sel=i;pos=0;list();detail();location.hash='#runs'});
+setInterval(logUI,250);
 
 let water=46,tick=0;
 function live(){tick++;let blip,rpm,batt,air,thr,gearT='N';const ps=PI.on&&PI.state;
@@ -610,10 +708,11 @@ function linked(on){$('conn').classList.toggle('live',on);$('connT').textContent
 async function findPi(){
  if(!/^https?:$/.test(location.protocol)||/github\.io$|claude\.ai$|claudeusercontent/.test(location.hostname))return;
  try{const r=await fetch('/api/hello',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.app!=='martini')return;
-  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);if(j.pattern)S.pat=j.pattern;if('per_gear' in j)S.pg=!!j.per_gear;if(Array.isArray(j.gears)&&j.gears.length===4)S.sg=j.gears.map(Number);save();setup();linked(true);PI.via=j.via;
+  PI.on=true;PI.host=j.host||'the Pi';PI.lights=j.lights;PI.buttons=j.buttons;S.s1=j.s1;S.s2=j.s2;S.br=Math.round(j.bright*100);if(j.pattern)S.pat=j.pattern;if('per_gear' in j)S.pg=!!j.per_gear;if(Array.isArray(j.gears)&&j.gears.length===4)S.sg=j.gears.map(Number);save();setup();linked(true);PI.via=j.via;
   $('viaT').textContent=`Connected to ${PI.host} over ${VIA[j.via]||'the network'}.`;document.querySelectorAll('.way').forEach(w=>w.classList.toggle('now',w.dataset.via===j.via));loadLogs();setInterval(loadLogs,15000);
   const es=new EventSource('/api/events');let last=performance.now();
-  es.onmessage=e=>{PI.state=JSON.parse(e.data);PI.n++;const now=performance.now();if(now-last>1000){PI.rate=PI.n*1000/(now-last);PI.n=0;last=now}
+  loadPiRuns();loadPiNotes();
+  es.onmessage=e=>{PI.state=JSON.parse(e.data);PI.n++;if(PI.state.runs&&PI.state.runs!==PI.runsRev){const first=!PI.runsRev;PI.runsRev=PI.state.runs;if(!first)loadPiRuns()}const now=performance.now();if(now-last>1000){PI.rate=PI.n*1000/(now-last);PI.n=0;last=now}
    if(PI.state.mode==='replay'&&!playing&&PI.state.run&&$('v-live').classList.contains('on')){}};
   es.onerror=()=>{linked(false);PI.state=null};es.onopen=()=>linked(true);
  }catch(e){}}
@@ -621,8 +720,12 @@ $('br').addEventListener('input',e=>{S.br=+e.target.value;$('bro').textContent=S
 $('test').addEventListener('click',()=>{if(PI.on)piPost('/api/test');else{$('lightsT').textContent='Open Martini from the Pi (http://pizero2.local:8080) to test the real lights.'}
  let k=0;const t=setInterval(()=>{$('pv').value=S.s1+(S.s2-S.s1)*k/10;$('pvo').textContent=Math.round(+$('pv').value).toLocaleString()+' rpm';leds();if(++k>13){clearInterval(t)}},120)});
 findPi();
+// works with no signal: once opened on the GitHub page, the phone keeps a copy (needs https, so not when served by the Pi)
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai$|claudeusercontent/.test(location.hostname)){
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('media/wiscombe-onboard.mp4')).then(h=>{$('offT').textContent=h?'Ready to use with no signal.':'Saving a copy for use with no signal…'}).catch(()=>{})}
 setup();list();detail();views();intro();live();
-$('ideal').innerHTML=`Best possible from his best sections: <b class="num" style="color:var(--ink)">${IDEAL.toFixed(2)}s</b> (launch ${SEC[0].toFixed(2)} + to Split 1 ${SEC[1].toFixed(2)} + to the finish ${SEC[2].toFixed(2)}), ${(RUNS[bestI].time-IDEAL).toFixed(2)}s quicker than his best. Hill record: 31.77s, Matt Ryder (Gould GR59), 2024.`;
+function idealText(){$('ideal').innerHTML=`Best possible from his best sections: <b class="num" style="color:var(--ink)">${IDEAL.toFixed(2)}s</b> (launch ${SEC[0].toFixed(2)} + to Split 1 ${SEC[1].toFixed(2)} + to the finish ${SEC[2].toFixed(2)}), ${(RUNS[bestI].time-IDEAL).toFixed(2)}s quicker than his best. Hill record: 31.77s, Matt Ryder (Gould GR59), 2024.`}
+idealText();loadCachedRuns();
 }
 </script>
 </body>

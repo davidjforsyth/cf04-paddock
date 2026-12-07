@@ -12,6 +12,9 @@ Serves the Martini web app at http://<pi>.local:8080 and talks to it over a smal
   POST /api/settings   shift-light points and brightness  {"s1":8800,"s2":10000,"bright":0.15,"pattern":"fill|centre","per_gear":false,"gears":[1st,2nd,3rd,4th]}
   POST /api/test       sweep the lights so you can see they work
   GET  /api/logs       runs saved on the Pi;  GET /logs/<file>.csv  one run;  GET /logs.zip  all of them
+  POST /api/log/start  start logging a run (the green button does the same);  POST /api/log/stop  stop (red button)
+  GET  /api/runs       every logged run, ready for the app's Runs list;  POST /api/runs/delete  {"id": ...}
+  GET  /api/notes      the paddock notebook;  POST /api/notes  {"name": run name, "note": {...}}
 
 No car yet, so while idle it pretends to be a warm-up in the paddock: idling with the odd blip.
 Later the idle/replay source gets swapped for the real CAN feed from the MBE 9A4.
@@ -27,6 +30,10 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.dirname(HERE)                  # repo root, where index.html lives
 SETTINGS_FILE = os.path.join(HERE, 'settings.json')
+RUNS_DIR = os.path.join(HERE, 'runs')             # each logged run as JSON, for the app's Runs list
+NOTES_FILE = os.path.join(HERE, 'notes.json')     # the paddock notebook
+ONBOARD = json.load(open(os.path.join(HERE, 'onboard.json')))
+N, DS = len(ONBOARD['T']), 5
 LOG_DIR = os.path.join(HERE, 'logs')
 USB_NET, HOTSPOT_NET = '10.55.0.', '10.42.0.'      # set up by setup-connectivity.sh
 DEFAULTS = {'s1': 8800, 's2': 10000, 'bright': 0.15, 'pattern': 'fill', 'per_gear': False, 'gears': [10000, 10000, 10000, 10000]}  # from Andrew's onboard: he changes up at about 9,500-10,200
@@ -165,6 +172,36 @@ class Engine:
         self.finished_at = 0
         self.test_until = 0
         self.t0 = time.monotonic()
+        self.log = None                            # the run being logged
+        self.buttons = 'none'
+        self.runs_rev = int(time.time())           # bumps whenever a run is saved or removed, so the app reloads its list
+        self.message = ''                          # last thing worth telling the app ('Saved Demo run 3 · 37.12s')
+
+    # ---- logging a run (green button / Start on the phone). No car yet, so the source is a demo run:
+    # Andrew's onboard run with a bit of variety corner by corner. On the car this becomes the CAN feed.
+    def start_log(self):
+        with self.lock:
+            if self.mode == 'logging':
+                return False
+            self.log = {'run': demo_run(), 'wall': time.monotonic(), 'hold': 1.5}
+            self.mode, self.run, self.finished_at = 'logging', None, 0
+            self.message = ''
+            return True
+
+    def stop_log(self):
+        with self.lock:
+            if self.mode != 'logging':
+                return False
+            lg, self.log, self.mode = self.log, None, 'idle'
+        el = time.monotonic() - lg['wall'] - lg['hold']
+        if el > 3:
+            # stopped part way: keep the data as a log file, but only finished runs go in the Runs list
+            r = lg['run']; i = int(self._at(r['t'], el))
+            save_log({'name': 'stopped run', **{k: r[k][:i + 1] for k in ('t', 'rpm', 'gear', 'mph', 'thr')}})
+            self.message = f'Stopped at {i * DS} m: kept as a log, not added to Runs'
+        else:
+            self.message = 'Run cancelled'
+        return True
 
     # replays arrive from the app as arrays sampled every 5 m up the hill
     def start_replay(self, data):
@@ -217,8 +254,39 @@ class Engine:
             else:
                 px = [COLOURS[i] if i <= k % 10 else (0, 0, 0) for i in range(8)] if k < 20 else [FLASH if flash else (0, 0, 0)] * 8
                 self.lights.show(px, br)
-                self.state = {'mode': 'test'}
+                self.state = {'mode': 'test', 'runs': self.runs_rev}
                 return
+        if mode == 'logging':
+            lg = self.log
+            if lg is None:
+                return
+            r, el = lg['run'], now - lg['wall'] - lg['hold']
+            if el < 0:
+                # on the line: three white blinks, then go
+                k = int((el + lg['hold']) / (lg['hold'] / 6))
+                self.lights.show([(90, 90, 90) if k % 2 == 0 else (0, 0, 0)] * 8, br)
+                self.state = {'mode': 'logging', 'el': 0, 'x': 0, 'rpm': 4800, 'gear': 1, 'mph': 0, 'thr': 0, 'dist': 0,
+                              'water': round(self.water, 1), 'batt': 13.5, 'msg': self.message, 'runs': self.runs_rev}
+                return
+            if el >= r['t'][-1]:
+                if not self.finished_at:
+                    self.finished_at = now
+                    self.message = save_run(r)
+                    self.runs_rev += 1
+                k = int((now - self.finished_at) * 10)
+                self.lights.show([GREEN if (j + k) % 2 else (0, 0, 0) for j in range(8)], br)
+                if now - self.finished_at > 1.6:
+                    with self.lock:
+                        self.mode, self.log, self.finished_at = 'idle', None, 0
+                el = r['t'][-1]
+            x = self._at(r['t'], el); i = min(N - 1, int(round(x)))
+            rpm = int(r['rpm'][i])
+            if not self.finished_at:
+                self.lights.show(shift_pixels(rpm, self.s, int(r['gear'][i]), flash), br)
+            self.state = {'mode': 'logging', 'el': round(el, 2), 'x': round(x, 2), 'dist': int(x * DS), 'rpm': rpm,
+                          'gear': int(r['gear'][i]), 'mph': round(r['mph'][i], 1), 'thr': int(r['thr'][i]),
+                          'water': round(self.water, 1), 'batt': 13.5, 'msg': self.message, 'runs': self.runs_rev}
+            return
         if mode == 'replay':
             el = run['start'] + (now - run['wall']) * run['rate']
             x = self._at(run['t'], el)
@@ -239,7 +307,7 @@ class Engine:
                 self.lights.show(shift_pixels(rpm, self.s, int(run['gear'][i]), flash), br)
             self.state = {'mode': 'replay', 'run': run['name'], 'el': round(min(el, run['t'][-1]), 3), 'x': round(x, 3),
                           'rpm': rpm, 'gear': int(run['gear'][i]), 'mph': round(run['mph'][i], 1), 'thr': int(run['thr'][i]),
-                          'water': round(self.water, 1), 'batt': 13.6}
+                          'water': round(self.water, 1), 'batt': 13.6, 'runs': self.runs_rev}
             return
         # idle: ticking over with the odd blip, one dim pixel breathing so you can see it's alive
         blip = (now - self.t0) % 9 > 8.0
@@ -250,7 +318,8 @@ class Engine:
             px[0] = (0, int(30 + 90 * lvl), int(6 + 18 * lvl))
         self.lights.show(px, br)
         self.state = {'mode': 'idle', 'rpm': rpm, 'gear': 0, 'mph': 0, 'thr': 35 if blip else 0,
-                      'water': round(self.water, 1), 'batt': round(13.6 + random.random() * 0.1, 2), 'air': 12}
+                      'water': round(self.water, 1), 'batt': round(13.6 + random.random() * 0.1, 2), 'air': 12,
+                      'msg': self.message, 'runs': self.runs_rev}
 
     def loop(self):
         while True:
@@ -259,6 +328,122 @@ class Engine:
             except Exception as e:                   # never let the lights loop die
                 print('tick error:', e, file=sys.stderr)
             time.sleep(0.04 if self.mode != 'idle' else 0.12)
+
+
+# ---------------------------------------------------------------- logged runs
+def demo_run():
+    """A believable run: Andrew's onboard run, a little quicker or slower corner by corner."""
+    T, mph, gear, km = ONBOARD['T'], ONBOARD['mph'], ONBOARD['gear'], ONBOARD['km']
+    knots = [0, 20, 65, 165, 230, 315, 405, 500, 595, 700, 880, 915]          # the start, the corners, the finish
+    fk = [random.gauss(1, 0.05 if d <= 20 else 0.018) for d in knots]
+    whole = random.gauss(0.985, 0.008)                                      # around his best (36.95s), sometimes better
+    f = []
+    for i in range(N):
+        d = i * DS
+        j = max(k for k in range(len(knots)) if knots[k] <= d) if d < 915 else len(knots) - 2
+        a, b = knots[j], knots[min(j + 1, len(knots) - 1)]
+        u = 0 if b == a else (d - a) / (b - a)
+        u = 0.5 - 0.5 * math.cos(math.pi * u)                                 # smooth between corners
+        f.append(max(0.9, min(1.12, (fk[j] * (1 - u) + fk[min(j + 1, len(fk) - 1)] * u) * whole)))
+    t = [0.0]
+    for i in range(1, N):
+        t.append(t[-1] + (T[i] - T[i - 1]) * f[i])
+    sp = [mph[i] / f[i] for i in range(N)]
+    rpm = [max(4200, min(11000, round(sp[i] * 1000 / km[gear[i] - 1]))) for i in range(N)]
+    thr = [100 if i == 0 or (i < N - 1 and sp[i + 1] > sp[i] + 0.15) else 0 if (i < N - 1 and sp[i + 1] < sp[i] - 0.15) else 45 for i in range(N)]
+    return {'t': [round(x, 3) for x in t], 'mph': [round(x, 1) for x in sp], 'gear': list(gear), 'rpm': rpm, 'thr': thr}
+
+
+def list_runs():
+    out = []
+    try:
+        for n in sorted(os.listdir(RUNS_DIR)):
+            if n.endswith('.json'):
+                try:
+                    with open(os.path.join(RUNS_DIR, n)) as f:
+                        out.append(json.load(f))
+                except (OSError, ValueError):
+                    pass
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def save_run(r):
+    """Save a finished run for the Runs list. Returns a message for the app."""
+    os.makedirs(RUNS_DIR, exist_ok=True)
+    nums = [int(m.group(1)) for x in list_runs() for m in [re.match(r'Demo run (\d+)$', x.get('name', ''))] if m]
+    num = max(nums, default=0) + 1
+    now = datetime.now()
+    T = [r['t'][ONBOARD['launch_i']], r['t'][ONBOARD['split_i']], r['t'][-1]]
+    run = {'id': f'{now:%Y%m%d-%H%M%S}', 'name': f'Demo run {num}', 'day': 'Demo', 'when': now.isoformat(timespec='seconds'),
+           'T': [round(x, 2) for x in T], **r, 'demo': True}
+    tmp = os.path.join(RUNS_DIR, run['id'] + '.tmp')
+    with open(tmp, 'w') as f:
+        json.dump(run, f, separators=(',', ':'))
+        f.flush(); os.fsync(f.fileno())                 # the car may be switched off at any moment
+    os.replace(tmp, os.path.join(RUNS_DIR, run['id'] + '.json'))
+    save_log({'name': run['name'], **r})
+    return f"Saved {run['name']} · {T[2]:.2f}s"
+
+
+def delete_run(rid):
+    if not re.match(r'^[0-9]{8}-[0-9]{6}$', str(rid)):
+        return False
+    p = os.path.join(RUNS_DIR, rid + '.json')
+    if os.path.isfile(p):
+        os.remove(p); return True
+    return False
+
+
+def load_notes():
+    try:
+        with open(NOTES_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+NOTE_KEYS = {'fl', 'fr', 'rl', 'rr', 'weather', 'track', 'air', 'setup', 'felt', 't'}
+
+
+def save_note(name, note):
+    notes = load_notes()
+    clean = {k: str(v)[:400] for k, v in note.items() if k in NOTE_KEYS} if isinstance(note, dict) else {}
+    if any(clean.values()):
+        notes[str(name)[:60]] = clean
+    else:
+        notes.pop(str(name)[:60], None)
+    tmp = NOTES_FILE + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(notes, f); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, NOTES_FILE)
+    return notes
+
+
+# ---------------------------------------------------------------- buttons
+class Buttons:
+    """Green = start a run, red = stop. Each wired from a GPIO pin to ground (internal pull-ups, no resistors)."""
+    def __init__(self, engine, green, red):
+        self.kind = 'none'
+        acts = {green: engine.start_log, red: engine.stop_log}
+        try:
+            import RPi.GPIO as GPIO
+            GPIO.setwarnings(False); GPIO.setmode(GPIO.BCM)
+            for pin, act in acts.items():
+                GPIO.setup(pin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+                GPIO.add_event_detect(pin, GPIO.FALLING, callback=lambda ch, a=act: a(), bouncetime=300)
+            self.kind = 'rpi-gpio'; return
+        except Exception:
+            pass
+        try:
+            from gpiozero import Button
+            self._b = []
+            for pin, act in acts.items():
+                b = Button(pin, pull_up=True, bounce_time=0.05); b.when_pressed = act; self._b.append(b)
+            self.kind = 'gpiozero'
+        except Exception:
+            pass
 
 
 # ---------------------------------------------------------------- logs
@@ -401,10 +586,14 @@ def make_handler(engine, settings, hostname):
 
         def do_GET(self):
             if self.path.startswith('/api/hello'):
-                return self._json({'app': 'martini', 'host': hostname, 'lights': engine.lights.kind,
+                return self._json({'app': 'martini', 'host': hostname, 'lights': engine.lights.kind, 'buttons': engine.buttons,
                                    'via': link_type(self.client_address[0]), **settings})
             if self.path.startswith('/api/logs'):
                 return self._json(list_logs())
+            if self.path.startswith('/api/runs'):
+                return self._json(list_runs())
+            if self.path.startswith('/api/notes'):
+                return self._json(load_notes())
             if self.path == '/logs.zip':
                 buf = io.BytesIO()
                 with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -432,7 +621,7 @@ def make_handler(engine, settings, hostname):
                             last, quiet = st, 0
                         else:
                             quiet += 1
-                        time.sleep(0.1 if st.get('mode') == 'replay' else 0.25)
+                        time.sleep(0.1 if st.get('mode') in ('replay', 'logging') else 0.25)
                 except (BrokenPipeError, ConnectionResetError):
                     return
             if self.path.startswith('/media/'):
@@ -464,6 +653,20 @@ def make_handler(engine, settings, hostname):
                 return self._json({'ok': True})
             if self.path == '/api/stop':
                 engine.stop(); return self._json({'ok': True})
+            if self.path == '/api/log/start':
+                return self._json({'ok': engine.start_log()})
+            if self.path == '/api/log/stop':
+                return self._json({'ok': engine.stop_log(), 'msg': engine.message})
+            if self.path == '/api/runs/delete':
+                ok = delete_run(data.get('id'))
+                if ok:
+                    engine.runs_rev += 1
+                return self._json({'ok': ok})
+            if self.path == '/api/notes':
+                if not isinstance(data.get('note'), dict) or not data.get('name'):
+                    return self._json({'ok': False, 'error': 'bad note'}, 400)
+                save_note(data['name'], data['note'])
+                return self._json({'ok': True})
             if self.path == '/api/test':
                 engine.test(); return self._json({'ok': True})
             if self.path == '/api/settings':
@@ -498,6 +701,7 @@ def main():
     ap.add_argument('--no-leds', action='store_true', help='no hardware: draw the lights in the terminal')
     ap.add_argument('--pins', default='23,24', help='light strip data,clock pins (BCM). Blinkt! is 23,24; '
                     'with the Waveshare CAN HAT (B) fitted use e.g. 5,6, as the HAT drives GPIO 24')
+    ap.add_argument('--buttons', default='17,27', help="green (start) and red (stop) button pins (BCM), each wired to ground; 'off' for none")
     a = ap.parse_args()
     try:
         pins = tuple(int(x) for x in a.pins.split(','))
@@ -507,12 +711,19 @@ def main():
     settings = load_settings()
     lights = Lights(enabled=not a.no_leds, pins=pins)
     engine = Engine(lights, settings)
+    engine.buttons = 'none'
+    if a.buttons != 'off' and not a.no_leds:
+        try:
+            g, r = (int(x) for x in a.buttons.split(','))
+            engine.buttons = Buttons(engine, g, r).kind
+        except ValueError:
+            ap.error('--buttons wants two numbers, e.g. --buttons 17,27, or off')
     host = socket.gethostname()
     threading.Thread(target=engine.loop, daemon=True).start()
     engine.test()                                  # hello sweep on start-up
     srv = ThreadingHTTPServer(('0.0.0.0', a.port), make_handler(engine, settings, host))
     srv.daemon_threads = True
-    print(f'Martini on {host}: lights via {lights.kind}. Open http://{host}.local:{a.port} on your phone.', file=sys.stderr)
+    print(f'Martini on {host}: lights via {lights.kind}, buttons via {engine.buttons}. Open http://{host}.local:{a.port} on your phone.', file=sys.stderr)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

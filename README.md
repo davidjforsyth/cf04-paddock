@@ -40,6 +40,10 @@ A small Raspberry Pi in the car listens to the ECU, drives a row of **shift ligh
 | **Replays** | Play any run in real time (or ½× / 2×). Speed, gear, RPM, throttle and the gap to the ghost update as it goes, and a tip for that part of the hill appears underneath. |
 | **Onboard video** | A run with a video shows it above the map, in step with the replay: scrub and it follows. Sound is off until you tap it. A run without one just shows the map with his position on the hill. His GoPro clip comes with the **Onboard video** run. |
 | **His own video** | After a run, Andrew taps **Add his video for this run** and picks the GoPro clip. Martini listens to the engine, matches the revs to the run and lines the video up by itself. It stays on that phone or laptop and is never uploaded. |
+| **Logging a run** | **Live** has big **Start run** and **Stop** buttons, and on the Pi a **green button starts** and a **red button stops**. At the finish it saves by itself and the run **appears in the Runs list** a moment later, on every phone linked to the Pi. Until it's on the car, a logged run is a demo: Andrew's onboard run, a bit quicker or slower corner by corner, played on the lights as if he were driving. |
+| **Where the time went** | Corner by corner against the ghost run: time gained (green) or lost (red) at the launch, Wis, Bunny's, the Gate, the Esses, Sawbench and Martini, with the slowest speed through each. Tap a corner to jump the replay there. |
+| **Notebook** | One page for each run: tyre pressures, weather, air temperature, track, setup changes and how it felt. Kept on the phone and on the Pi. |
+| **No signal needed** | Add it to the iPhone home screen from Safari and it keeps a copy, video included, so it works in the paddock with no signal. |
 | **Dash** | A 5-inch, 800 × 480 race dash for above the steering wheel (the same size as AiM's MXS), playing any run: 10 shift lights, revs bar, huge gear, speed, run time, live gap to his best, Split 1, water and battery, and a strip showing where he is on the hill and what's next. Full screen on a laptop. |
 | **Ghost run** | Pick any run to race against. The amber dot on the course map is the ghost; the green trail is this run. |
 | **Best possible** | Adds up his best launch, best launch-to-Split 1 and best Split 1-to-finish: **36.46s**, 0.49s quicker than his best run (36.95s). |
@@ -161,6 +165,7 @@ Everything in **Option B**, plus:
 - **One plug for power and data.** SBD's *9A4/9A8/992 CAN Interface Wiring* sheet (November 2013, confirmed by Andrew) uses a 4-way Superseal: **1** 12V ignition, **2** power ground, **3** CAN low (ECU pin 8), **4** CAN high (ECU pin 9). The car side is the *engine harness half* (tab housing); our lead is the *adaptor half* (receptacle housing 314-1211, tabs 314-1312, seals 314-1176 from RS). Check every pin with a meter before connecting anything.
 - **Fuse** the 12V feed (2A) close to the plug.
 - **Listen-only:** the CAN board is set never to transmit, so the Pi can't upset the ECU.
+- **Start and stop buttons** (the green and red clicky buttons): each wired between a GPIO pin and ground, no resistors needed. **Green → GPIO 17** (physical pin 11), **red → GPIO 27** (pin 13), both to a **ground** (pin 9 or 14). The CAN board and the Blinkt! don't use these pins. The Blinkt! covers the header, so solder to the pads underneath or use a stacking header. Different pins: start Martini with `--buttons 22,23`; none: `--buttons off`.
 - **Solder** the joints and **rubber-mount** the box. A single-seater shakes everything.
 - Ask the **scrutineer** before the first event: extra electrics need to be secure and fused.
 
@@ -189,8 +194,10 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | File | What it is |
 |---|---|
 | [`index.html`](index.html) | The whole Martini app: one page, no build step |
+| [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js), [`icons/`](icons) | Home-screen app and the offline copy |
 | [`media/`](media) | Andrew's onboard clip (cut down to 5 MB for phones) and its poster frame |
 | [`pi/martini_pi.py`](pi/martini_pi.py) | The Pi service: shift lights, live feed, replays, settings, run logs (Python standard library only) |
+| [`pi/onboard.json`](pi/onboard.json) | Andrew's onboard run every 5 m (speed, gear), which the demo runs vary |
 | [`pi/setup-connectivity.sh`](pi/setup-connectivity.sh) | Adds the Martini hotspot and the USB-cable network |
 | [`pi/add-wifi.sh`](pi/add-wifi.sh) | Saves another Wi-Fi network ahead of time |
 | [`pi/martini.service`](pi/martini.service) | Starts Martini when the Pi boots |
@@ -261,7 +268,8 @@ Andrew's car already has a shift light and a gear display, so those stay as futu
 - [ ] Read the gear sensor ourselves: tap its signal wire (pink on Suzuki looms) and ground, through a 100k/150k divider into an **ADS1115** ADC board (£10.10, I²C on pins 2 and 3, so no clash with the CAN board). It draws next to nothing, so the Geartronics display won't notice. Then a "learn the gears" step in Setup, one gear at a time, like Geartronics' own set-up
 - [ ] See what the 9A4 is already broadcasting (Easimap)
 - [ ] Decode the stream: RPM, gear, water temperature, throttle, battery
-- [ ] Swap the pretend engine in `martini_pi.py` for the real CAN feed, and log real runs
+- [x] Start and stop logging from the phone or the green and red buttons; runs appear in the list by themselves
+- [ ] Swap the demo source in `martini_pi.py` for the real CAN feed, so the runs it logs are real
 - [ ] Bright shift-light bar for the cockpit
 - [ ] GPS, so replays line up with the real distance up the hill
 - [ ] Confirm the Split 1 position (about 450 m from his onboard video)

@@ -108,6 +108,14 @@ sudo bash ~/martini/pi/add-wifi.sh "Their network name" "their password"
 
 When you plug the Pi in there, it joins that network by itself, and Martini is at http://pizero2.local:8080 on any phone on the same Wi-Fi. If the .local address doesn't work on their router, use the hotspot or the cable below instead. If it can't find any saved network, the Martini hotspot comes on, so the demo still works.
 
+## Logging a run: the green and red buttons
+
+- **Green button** (GPIO 17, pin 11, to ground) **starts a run**; **red** (GPIO 27, pin 13, to ground) **stops it**. **Start run** and **Stop** on the Live screen do the same.
+- On start, the lights blink white three times (on the line), then go. At the finish they flash green, the run is saved, and it appears in **Runs** on every linked phone ("Saved Demo run 3 · 36.88s").
+- Stopped part way, the data is kept as a log file but not added to Runs. Stopped in the first three seconds, it's cancelled.
+- No car yet, so each run is a demo: his onboard run, a little different corner by corner each time. On the car the same buttons will log the real CAN data.
+- Saved runs live in `~/martini/pi/runs/`, notebook pages in `~/martini/pi/notes.json` (neither goes to GitHub). Remove a run from its page in Runs.
+
 ## Downloading runs
 
 The Runs screen shows a **Logs on the car** card when Martini is opened from the Pi. Each saved run downloads as a CSV file (distance, time, speed, RPM, gear, throttle), or **Download all** gets a zip. In the prototype the Pi saves each replay it plays, so the downloads can be shown. On the car, the CAN logger writes the same files.
@@ -117,6 +125,7 @@ The Runs screen shows a **Logs on the car** card when Martini is opened from the
 - **Runs** or **Dash** → press play on any run: the video, the replay and the Blinkt! run together, lights climbing and flashing as he changes gear on screen. The page keeps the Pi in step twice a second, and if the video pauses to load, the lights wait for it.
 - **Setup** → move *First light at* / *Shift at* and the Pi changes straight away. *Test lights* runs a sweep.
 - **Live** → the Pi's own readings (pretend for now).
+- **Live** → press the green button (or **Start run**): the lights do a run, and it turns up in **Runs** with its corner-by-corner breakdown. Fill in the notebook for it.
 - Add it to the iPhone home screen from Safari's share menu for the green Martini icon.
 
 ## Notes
