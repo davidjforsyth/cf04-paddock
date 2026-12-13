@@ -5,3 +5,5 @@ pi/runs/
 pi/notes.json
 *.tmp
 pi/incidents/
+clean-sheet/pi/settings.json
+clean-sheet/pi/runs/

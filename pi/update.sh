@@ -49,8 +49,8 @@ if [ "$before" != "$after" ]; then
 fi
 
 # ---- check the new code compiles before touching the running service
-if ! python3 -m py_compile "$REPO/pi/martini_pi.py" 2>/tmp/martini-update.err; then
-  echo "The new Martini has a mistake in it, so I've put the old one back:"; tail -3 /tmp/martini-update.err | sed 's/^/  /'
+if ! python3 -m py_compile "$REPO/pi/martini_pi.py" "$REPO/clean-sheet/pi/clean_sheet_pi.py" 2>/tmp/martini-update.err; then
+  echo "The new version has a mistake in it, so I've put the old one back:"; tail -3 /tmp/martini-update.err | sed 's/^/  /'
   git reset --hard --quiet "$before"
   exit 1
 fi
@@ -74,4 +74,25 @@ if ! git diff --quiet "$before" "$after" -- pi/martini_pi.py || [ "${1:-}" = "--
   fi
 else
   echo "Martini itself hasn't changed, so no restart needed. Refresh the page to see anything new."
+fi
+
+# ---- Clean Sheet (Jim's Beetle), if it's installed on this Pi
+if systemctl list-unit-files clean-sheet.service >/dev/null 2>&1 && systemctl list-unit-files clean-sheet.service | grep -q clean-sheet; then
+  if ! git diff --quiet "$before" "$after" -- clean-sheet/pi/clean_sheet_pi.py || [ "${1:-}" = "--restart" ]; then
+    echo "Restarting Clean Sheet…"
+    sudo systemctl restart clean-sheet
+    ok=1
+    for _ in $(seq 30); do
+      if python3 -c "import json,sys,urllib.request; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8082/api/hello',timeout=2)).get('app')=='clean-sheet' else 1)" 2>/dev/null; then ok=0; break; fi
+      sleep 1
+    done
+    if [ $ok -eq 0 ]; then
+      echo "Clean Sheet is up: http://$(hostname).local:8082"
+    else
+      echo "Clean Sheet didn't come back. See:  journalctl -u clean-sheet -n 30"
+    fi
+  fi
+  if ! git diff --quiet "$before" "$after" -- clean-sheet/pi/clean-sheet.service; then
+    echo "Clean Sheet's service file changed: run  sudo bash ~/martini/clean-sheet/pi/install.sh  to install it."
+  fi
 fi

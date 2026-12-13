@@ -148,3 +148,7 @@ The Runs screen shows a **Logs on the car** card when Martini is opened from the
 - `python3 pi/martini_pi.py --no-leds` runs it with no hardware and draws the lights in the terminal instead.
 - Shift settings are kept in `pi/settings.json` on the Pi (not in git).
 - Away from home Wi-Fi (the paddock), the Pi can run its own hotspot so the phone connects straight to it. That's the next step once it goes in the car.
+
+## Clean Sheet on the same Pi
+
+Jim's [Clean Sheet](../clean-sheet/) can run on this Zero 2 as well, on port 8082 with its buttons on GPIO 16 and 26, so nothing clashes with Martini. Both read the same motion sensor. Install it once with `sudo bash ~/martini/clean-sheet/pi/install.sh`; after that `update` restarts it too when it changes.

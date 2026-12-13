@@ -96,6 +96,8 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 .nl label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .nl input,.nl textarea,.nl select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#imuFwd .btn[aria-pressed=true]{background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){#imuFwd .btn[aria-pressed=true]{color:#111318}}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;z-index:20;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -238,6 +240,11 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
   <h2>Score sheet</h2>
   <table class="sheet" id="sheet"></table>
  </div>
+ <div class="card" id="piRunsCard" hidden>
+  <h2>Logged on the Pi</h2>
+  <table class="sheet" id="piRuns"></table>
+  <svg class="chart" id="piChart" viewBox="0 0 340 206"></svg>
+ </div>
  <div class="card" id="replay">
   <div class="row" style="justify-content:space-between"><h2 id="rpName" style="margin:0">–</h2><button class="btn pri" id="playBtn">Play</button></div>
   <p class="lab" id="rpSum" style="margin:6px 0 0"></p>
@@ -279,6 +286,13 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
   <label for="nSec">Section</label><select id="nSec"></select>
   <label for="nTxt">What worked, what didn't</label><textarea id="nTxt" rows="4" placeholder="e.g. Simms: hit the step harder, passenger bounce from the bottom"></textarea>
  </div>
+ <div class="card" id="imuCard" hidden>
+  <h2>Motion sensor in the car</h2>
+  <p class="lab" style="margin:0 0 10px" id="imuSt"></p>
+  <p class="lab" style="margin:0 0 6px">Which way the board's arrow points (Auto learns it from the first pull-away)</p>
+  <div class="row" id="imuFwd"><button class="btn" data-f="auto">Auto</button><button class="btn" data-f="x+">X</button><button class="btn" data-f="x-">Against X</button><button class="btn" data-f="y+">Y</button><button class="btn" data-f="y-">Against Y</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="imuLevel">Level it</button></div>
+ </div>
  <div class="card">
   <h2>Scoring</h2>
   <p class="lab" style="margin:0 0 10px">MCC trials score clean or fail. Club trials score the marker you stopped at, 12 at the bottom down to 1 near the top.</p>
@@ -299,6 +313,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 0}
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
+let PI=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}}
@@ -376,16 +391,17 @@ let liveIdx=load('cs-next',0)%runnable.length;
 const myRes=load('cs-myres',{});
 function gradText(deg){const a=Math.abs(deg);if(a<2)return'flat';return'1 in '+(1/Math.tan(a*Math.PI/180)).toFixed(1)}
 function liveUI(){const s=runnable[liveIdx];$('secName').textContent=s.n;$('secLab').textContent=LIVE.on?'In the section':'Next section';$('goBtn').textContent=LIVE.on?'Stop':'Start section';
- $('secHint').textContent=LIVE.on?'Tap Stop when the car stops or clears the ends card.':s.type==='test'?'Special test: timed from the line.':'Tap Start at the start line.';
+ $('secHint').textContent=LIVE.on?(PI?'Red button (or Stop) when the car stops or clears the ends card.':'Tap Stop when the car stops or clears the ends card.'):s.type==='test'?'Special test: timed from the line.':PI?'Green button (or Start) at the start line.':'Tap Start at the start line.';
  const deg=LIVE.pitch-LIVE.zero;$('slopeG').setAttribute('transform',`rotate(${-Math.max(-45,Math.min(45,deg))} 100 105)`);$('grad').textContent=gradText(deg);
  $('spd').firstChild.textContent=Math.round(LIVE.spd*2.237);$('bnc').firstChild.textContent=LIVE.bnc.toFixed(1);$('dst').firstChild.textContent=Math.round(LIVE.dist);
- $('tim').firstChild.textContent=LIVE.on?((performance.now()-LIVE.t0)/1000).toFixed(1):(LIVE.lastT||0).toFixed(1)}
+ $('tim').firstChild.textContent=PI?(PI.st.el??LIVE.lastT??0).toFixed(1):LIVE.on?((performance.now()-LIVE.t0)/1000).toFixed(1):(LIVE.lastT||0).toFixed(1)}
 function startSec(){LIVE.on=true;LIVE.t0=performance.now();LIVE.dist=0;$('score').hidden=true;liveUI()}
 function stopSec(){LIVE.on=false;LIVE.lastT=(performance.now()-LIVE.t0)/1000;const s=runnable[liveIdx];
  if(s.type==='test'){record(s,{time:LIVE.lastT});return}$('score').hidden=false;modeUI();liveUI()}
-function record(s,r){myRes[s.n]={...r,at:Date.now()};save('cs-myres',myRes);$('score').hidden=true;liveIdx=(liveIdx+1)%runnable.length;save('cs-next',liveIdx);
- toast(r.time!=null?`${s.n}: ${r.time.toFixed(1)}s`:r.r==='c'||r.r===0?`${s.n}: clean`:typeof r.r==='number'?`${s.n}: marker ${r.r}`:`${s.n}: failed`);liveUI();drawSheet()}
-$('goBtn').addEventListener('click',()=>{if(LIVE.sim){LIVE.sim.stop();return}LIVE.on?stopSec():startSec()});
+function record(s,r){if(PI&&PI.waiting){piPost('/api/score',{id:PI.waiting,r:r.time!=null?'t':r.r===0?'c':r.r});PI.waiting=null;PI.shown=null}
+ myRes[s.n]={...r,at:Date.now()};save('cs-myres',myRes);$('score').hidden=true;liveIdx=(liveIdx+1)%runnable.length;save('cs-next',liveIdx);
+ toast(r.time!=null?`${s.n}: ${r.time.toFixed(1)}s`:r.r==='c'||r.r===0?`${s.n}: clean`:typeof r.r==='number'?`${s.n}: marker ${r.r}`:`${s.n}: failed`);liveUI();drawSheet();if(PI){piPost('/api/section',{name:runnable[liveIdx].n});setTimeout(loadPiRuns,400)}}
+$('goBtn').addEventListener('click',()=>{if(LIVE.sim){LIVE.sim.stop();return}if(PI){piPost(PI.st.mode==='run'?'/api/run/stop':'/api/run/start');return}LIVE.on?stopSec():startSec()});
 $('score').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const v=b.dataset.r;record(runnable[liveIdx],{r:v==='c'?'c':v==='f'?'f':+v===0?'c':+v})});
 setInterval(()=>{if(LIVE.on)liveUI()},100);
 
@@ -393,12 +409,12 @@ setInterval(()=>{if(LIVE.on)liveUI()},100);
 $('sensBtn').addEventListener('click',async()=>{
  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('motion')}
   if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){await DeviceOrientationEvent.requestPermission()}}catch(e){$('sensT').textContent='Motion sensor permission was refused. Allow it in Safari settings and try again.';return}
- addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z)/9.81;LIVE.bnc=LIVE.bnc*.8+Math.abs(m-1)*.2;if(!LIVE.sim)liveUI()});
- addEventListener('deviceorientation',e=>{if(e.beta==null)return;LIVE.pitch=LIVE.pitch*.85+(e.beta-90)*.15;if(!LIVE.sim)liveUI()});
+ addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z)/9.81;if(PI)return;LIVE.bnc=LIVE.bnc*.8+Math.abs(m-1)*.2;if(!LIVE.sim)liveUI()});
+ addEventListener('deviceorientation',e=>{if(e.beta==null||PI)return;LIVE.pitch=LIVE.pitch*.85+(e.beta-90)*.15;if(!LIVE.sim)liveUI()});
  if('geolocation' in navigator)navigator.geolocation.watchPosition(p=>{const c=p.coords;if(c.speed!=null)LIVE.spd=Math.max(0,c.speed);if(LIVE.on&&LIVE.last){const d=hav(LIVE.last,c);if(d<50)LIVE.dist+=d}LIVE.last={latitude:c.latitude,longitude:c.longitude};if(!LIVE.sim)liveUI()},()=>{$('sensT').textContent='No GPS yet. Speed and distance will show once the phone has a fix.'},{enableHighAccuracy:true,maximumAge:0});
  LIVE.sens=true;$('conn').classList.add('live');$('connT').textContent='Phone sensors';$('sensBtn').textContent='Sensors on';$('sensBtn').disabled=true});
 function hav(a,b){const R=6371000,r=Math.PI/180,dl=(b.latitude-a.latitude)*r,dn=(b.longitude-a.longitude)*r,x=Math.sin(dl/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-$('levelBtn').addEventListener('click',()=>{LIVE.zero=LIVE.pitch;save('cs-zero',LIVE.zero);toast('Level set');liveUI()});
+$('levelBtn').addEventListener('click',()=>{if(PI){piPost('/api/imu/level').then(()=>toast('Levelling: keep the car still'));return}LIVE.zero=LIVE.pitch;save('cs-zero',LIVE.zero);toast('Level set');liveUI()});
 
 /* demo climb: replays a section's made-up trace through the live screen */
 $('simBtn').addEventListener('click',()=>{if(LIVE.sim)return;const s=runnable[liveIdx],tr=trace(s,SECS.indexOf(s));let k=0;startSec();$('simBtn').disabled=true;
@@ -449,9 +465,38 @@ $('nSec').value=SECS[sel].n;$('nTxt').value=BOOK.sec[$('nSec').value]||'';
 $('nSec').addEventListener('change',()=>{$('nTxt').value=BOOK.sec[$('nSec').value]||''});
 $('nTxt').addEventListener('input',()=>{BOOK.sec[$('nSec').value]=$('nTxt').value;save('cs-book',BOOK)});
 
+/* ---------- the Pi in the car: motion sensor and dash buttons ---------- */
+function piPost(p,d){return fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})}).then(r=>r.json()).catch(()=>null)}
+function startPi(j){PI={hello:j,st:j.state,waiting:null,shown:null};$('conn').classList.add('live');$('connT').textContent='Pi connected';
+ $('sensT').textContent=j.motion!=='none'?`Steepness and bounce come from the motion sensor in the car (${j.motion}). The phone only adds GPS speed. Level it once, on flat ground, with the car still.`:'The Pi has no motion sensor connected, so steepness and bounce stay at zero.';
+ $('imuCard').hidden=false;$('simBtn').hidden=true;$('piRunsCard').hidden=false;piPost('/api/section',{name:runnable[liveIdx].n});loadPiRuns();
+ const es=new EventSource('/api/events');es.onmessage=e=>{let st;try{st=JSON.parse(e.data)}catch(x){return}const was=PI.st.mode;PI.st=st;
+  LIVE.on=st.mode==='run';LIVE.pitch=LIVE.zero+st.pitch;LIVE.bnc=st.bounce;if(st.el!=null)LIVE.lastT=st.el;
+  if(st.mode==='score'&&st.waiting&&PI.shown!==st.waiting){PI.waiting=PI.shown=st.waiting;const s=runnable[liveIdx];
+   if(s.type==='test'){record(s,{time:LIVE.lastT||0})}else{$('score').hidden=false;modeUI()}}
+  if(st.mode==='run'&&was!=='run')$('score').hidden=true;
+  if(!LIVE.sim)liveUI();imuUI()};
+ es.onerror=()=>{$('connT').textContent='Pi: reconnecting'};es.onopen=()=>{$('connT').textContent='Pi connected'}}
+function imuUI(){if(!PI)return;const st=PI.st;$('imuSt').textContent=st.motion==='none'?'No motion sensor found on the Pi.':!st.level?'Not levelled yet: park on flat ground and tap Level it.':st.fwd!=='auto'?'Levelled. Forward set by hand.':st.fwd_learnt?'Levelled. Forward learnt from a pull-away.':'Levelled. Forward is learnt on the first pull-away after levelling.';
+ document.querySelectorAll('#imuFwd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.fwd))}
+$('imuFwd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)piPost('/api/settings',{imu_fwd:b.dataset.f}).then(imuUI)});
+$('imuLevel').addEventListener('click',()=>piPost('/api/imu/level').then(()=>toast('Levelling: keep the car still')));
+let PIRUNS=[],piSel=null;
+function loadPiRuns(){if(!PI)return;fetch('/api/runs',{cache:'no-store'}).then(r=>r.json()).then(rs=>{PIRUNS=rs||[];drawPiRuns()}).catch(()=>{})}
+function piRes(r){return r.r==='c'||r.r===0?['r-c','Clean']:r.r==='f'?['r-f','Failed']:r.r==='t'?['r-t',r.time.toFixed(1)+'s']:typeof r.r==='number'?['r-m','Marker '+r.r]:['r-x','No score']}
+function drawPiRuns(){const L=$('piRuns');if(!PIRUNS.length){L.innerHTML='<tr><td class="lab">No runs yet. Press the green button at the start of a section.</td></tr>';$('piChart').innerHTML='';return}
+ L.innerHTML=PIRUNS.slice(0,30).map((r,i)=>{const[c,t]=piRes(r),dt=new Date(r.start),d=isNaN(dt)?r.start:dt.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'}).replace(',','');return`<tr data-i="${i}" aria-selected="${piSel===i}"><td><b>${esc(r.section)}</b><div class="lab">${esc(d)} · ${r.time.toFixed(1)}s${r.marks.length?` · ${r.marks.length} marked`:''}</div></td><td style="text-align:right"><span class="res ${c}">${t}</span></td></tr>`}).join('');
+ if(piSel!=null&&PIRUNS[piSel])piChart(PIRUNS[piSel])}
+$('piRuns').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;piSel=+tr.dataset.i;drawPiRuns()});
+function piChart(r){const rows=r.rows||[];if(rows.length<2){$('piChart').innerHTML='';return}const T=rows[rows.length-1][0]||1,W=340,X=t=>12+t/T*(W-24);
+ const maxP=Math.max(20,...rows.map(x=>x[1])),yP=p=>96-Math.max(0,p)/maxP*80,yB=b=>186-Math.min(b,1)/1*60;
+ const pp='M'+rows.map(x=>X(x[0]).toFixed(1)+' '+yP(x[1]).toFixed(1)).join(' L'),bp='M'+rows.map(x=>X(x[0]).toFixed(1)+' '+yB(x[2]).toFixed(1)).join(' L');
+ const steep=Math.max(...rows.map(x=>x[1]));
+ $('piChart').innerHTML=`<text x="12" y="12">Steepness (steepest ${gradText(steep)})</text><path d="${pp}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><text x="12" y="118">Bounce (g)</text><path d="${bp}" fill="none" stroke="var(--amber)" stroke-width="2"/>${(r.marks||[]).map(m=>`<line x1="${X(m)}" x2="${X(m)}" y1="16" y2="188" stroke="var(--bad)" stroke-dasharray="3 3"/>`).join('')}<text x="${W-12}" y="${200}" text-anchor="end">${r.time.toFixed(1)} s</text>`}
+
 /* ---------- start ---------- */
 modeUI();liveUI();drawSheet();route();splash();
-fetch('/api/hello',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.app==='clean-sheet'){$('conn').classList.add('live');$('connT').textContent='Pi connected';$('spStat').innerHTML='<b>Pi connected</b>'}else throw 0}).catch(()=>{$('spStat').innerHTML='No Pi found · <b>demo mode</b>'});
+fetch('/api/hello',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.app==='clean-sheet'){$('spStat').innerHTML='<b>Pi connected</b>';startPi(j)}else throw 0}).catch(()=>{$('spStat').innerHTML='No Pi found · <b>demo mode</b>'});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
