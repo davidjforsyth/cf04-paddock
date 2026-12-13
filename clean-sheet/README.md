@@ -23,7 +23,7 @@ Mount the phone upright, facing forward. Tap **Use phone sensors** (iPhone asks 
 
 ## Next steps
 
-- **Engine data**: Jim is getting photos of the ECU and its diagnostic plug. A 1998 Mexican Beetle has Digifant fuel injection and a 3-pin diagnostic plug, not the usual OBD socket, so this depends on what's there. Otherwise revs can come from the ignition and throttle from a small sensor.
+- **Engine data**: Jim's ECU is a VW **043 906 022 B** (made by Temic in Mexico): Digifant fuel injection for the 1600 ACD engine. Its black 3-pin plug in the engine bay, on the left, is the diagnostic socket, and it gives **live readings** as well as fault codes (VW's "measuring blocks": revs, throttle, engine temperature and so on). It talks VW's old K-line protocol (KW1281), a few updates a second, which is plenty for trials. Plan: a cheap USB K-line cable ("VAG KKL 409.1") into the Pi, plus an adapter to the 3-pin plug. Check which pin is which with a meter (or buy the adapter) before connecting anything. The ECU limits the engine to 5,000 rpm.
 - **The Pi**: run Clean Sheet on the same Pi Zero 2 W as Martini (both on the bench for now), then on its own Pi in the Beetle with GPS and the motion sensor.
 - **Real road book**: load the due times from the event's start pack.
 - **Its own repo** once it grows: for now it's a folder in the Martini repo, so it shares GitHub Pages.
