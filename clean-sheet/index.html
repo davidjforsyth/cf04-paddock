@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clean Sheet</title>
+<meta name="apple-mobile-web-app-title" content="Clean Sheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141E30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch.png">
+<style>
+:root{--bg:#F5F6F8;--card:#fff;--ink:#1F2430;--muted:#656B76;--line:#E6E8EC;--track:#EEF0F3;--acc:#24497A;--amber:#E07A1F;--good:#2E7D57;--warn:#B86E00;--bad:#B4112B;--mud:#7A5A38}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1A1D24;--ink:#E9ECF1;--muted:#9AA1AD;--line:#2A2E37;--track:#262A33;--acc:#86A9D6;--amber:#F0953A;--good:#5BBF8A;--warn:#E3A13B;--bad:#E0566B;--mud:#B08A5E}}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:calc(12px + env(safe-area-inset-top)) max(16px,calc((100vw - 720px)/2 + 16px)) 12px;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+.who{flex-basis:100%;color:var(--muted);font-size:13px;font-weight:600}
+#mark{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.mk{width:40px;height:32px;flex:none}.mk g{fill:none;stroke:var(--acc);stroke-width:34;stroke-linecap:round;stroke-linejoin:round}.mk ellipse.tl{fill:var(--amber);stroke:none}
+.word{font:700 26px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;letter-spacing:-.03em}
+h1{margin:0}
+.conn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--track);color:var(--muted);white-space:nowrap}
+.conn i{width:7px;height:7px;border-radius:50%;background:var(--amber)}.conn.live i{background:var(--good)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;display:block;text-align:center;padding:9px 0 10px;color:var(--muted);font-size:11px;font-weight:600;text-decoration:none;min-height:56px}
+nav a[aria-current=page]{color:var(--acc)}
+nav svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:900px){nav{justify-content:center}nav a{flex:0 0 120px}}
+main{max-width:720px;margin:0 auto;padding:4px 16px 0}
+.demo{font-size:13px;color:var(--muted);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 14px}
+.card h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.lab{font-size:13px;color:var(--muted)}
+.view{display:none}.view.on{display:block}
+.btn{border:0;border-radius:999px;padding:9px 16px;min-height:40px;font-weight:600;font-size:14px;background:var(--track);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri,.res,.mcc button,.markers button.clean{color:#111318!important}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-weight:300;font-size:32px;letter-spacing:-.02em;line-height:1.1}
+.stat b small{font-size:14px;font-weight:400;color:var(--muted);margin-left:3px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 14px;min-height:34px;border-radius:999px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#141E30;color:#F3EFE6;transition:opacity .55s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+#splash.out{opacity:0;transform:translateY(-14px);pointer-events:none}
+#splash .in{width:min(92vw,460px);text-align:center}
+#splash .sw{font:700 clamp(42px,12vw,58px)/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;letter-spacing:-.03em;margin-top:14px}
+.ln{fill:none;stroke:#F3EFE6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.sk{animation:sk .12s steps(2) infinite}@keyframes sk{50%{transform:translate(1.5px,-2px)}}
+.sp-leds{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:62%;margin:18px auto 10px}
+.sp-leds i{height:9px;border-radius:5px;background:rgba(243,239,230,.14)}
+.sp-leds.go i{animation:led .5s ease-out var(--d) forwards}
+@keyframes led{to{background:#5BBF8A}}
+#spStat{margin:0;font-size:13px;color:rgba(243,239,230,.7)}#spStat b{color:#F3EFE6}
+/* live */
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.state{font-size:22px;font-weight:700;margin:0}
+.slope{max-width:200px;width:100%;margin:auto;text-align:center}
+.slope svg{width:100%;height:100%}
+.slope .c{margin-top:2px}
+.slope .c b{font-weight:300;font-size:clamp(30px,9vw,40px);letter-spacing:-.02em}
+.markers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.markers button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:48px;font-size:18px;font-weight:600;cursor:pointer}
+.markers button.clean{grid-column:span 6;background:var(--good);color:#fff;border:0;font-size:16px}
+.mcc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mcc button{min-height:56px;border:0;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;color:#fff}
+.sheet{width:100%;border-collapse:collapse;font-size:14px}
+.sheet td{padding:9px 4px;border-top:1px solid var(--line)}
+.sheet tr:first-child td{border-top:0}
+.sheet tr{cursor:pointer}
+.sheet tr[aria-selected=true] td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.res{display:inline-block;min-width:54px;text-align:center;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
+.r-c{background:var(--good)}.r-f{background:var(--bad)}.r-m{background:var(--warn)}.r-x{background:var(--muted)}.r-t{background:var(--acc)}
+.chart{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.chart text{font-size:11px;fill:var(--muted)}
+.medal{display:flex;align-items:center;gap:14px}
+.medal .disc{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#3b2a14;background:#C98E5A;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.road{list-style:none;margin:0;padding:0}
+.road li{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.road li:first-child{border-top:0}
+.road li.now{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;padding-left:8px;padding-right:8px}
+.road li.done{color:var(--muted)}
+.road .t{font-weight:700;font-variant-numeric:tabular-nums}
+.road .k{font-size:12px;color:var(--muted)}
+.clock{font-weight:300;font-size:46px;letter-spacing:-.02em;line-height:1}
+.nl label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.nl input,.nl textarea,.nl select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;z-index:20;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="in">
+ <svg width="100%" viewBox="20 120 1170 790" id="spArt"><g class="ln">
+<path d="M240 905 C400 880 520 850 600 812 L966 446 C1030 390 1080 290 1110 258 C1130 236 1170 225 1206 222"/>
+<path d="M0 360 C80 330 160 300 260 282 C320 272 360 266 392 262"/>
+<g stroke-width="4" opacity=".45">
+<path d="M760 760 l30 -10 l18 14"/><path d="M880 640 l26 -8 l12 12"/><path d="M1000 520 l34 -10 l14 14"/><path d="M700 860 l40 -12 l20 16"/><path d="M860 820 l28 -10"/><path d="M980 700 l30 -10 l16 12"/><path d="M1080 600 l30 -8"/><path d="M1060 460 l26 -10 l12 10"/><path d="M1110 760 l36 -12 l14 14"/><path d="M620 880 l26 -6"/>
+<path d="M60 480 l30 -8"/><path d="M120 560 l24 -8 l12 10"/><path d="M40 640 l28 -6"/><path d="M150 420 l22 -6"/>
+</g><g stroke-width="4" opacity=".45"><circle cx="60" cy="247" r="11"/><path d="M40 285 C42 263 78 263 80 285"/><circle cx="100" cy="272" r="11"/><path d="M80 310 C82 288 118 288 120 310"/><circle cx="140" cy="272" r="11"/><path d="M120 310 C122 288 158 288 160 310"/><circle cx="205" cy="234" r="11"/><path d="M185 272 C187 250 223 250 225 272"/><circle cx="255" cy="204" r="11"/><path d="M235 242 C237 220 273 220 275 242"/><circle cx="290" cy="234" r="11"/><path d="M270 272 C272 250 308 250 310 272"/><circle cx="325" cy="232" r="11"/><path d="M305 270 C307 248 343 248 345 270"/><circle cx="362" cy="204" r="11"/><path d="M342 242 C344 220 380 220 382 242"/><circle cx="455" cy="204" r="11"/><path d="M435 242 C437 220 473 220 475 242"/><circle cx="495" cy="212" r="11"/><path d="M475 250 C477 228 513 228 515 250"/><circle cx="530" cy="204" r="11"/><path d="M510 242 C512 220 548 220 550 242"/><circle cx="770" cy="153" r="10"/><path d="M753 191 C755 169 785 169 787 191"/><circle cx="808" cy="155" r="10"/><path d="M791 193 C793 171 823 171 825 193"/><circle cx="846" cy="149" r="10"/><path d="M829 187 C831 165 861 165 863 187"/><circle cx="884" cy="158" r="10"/><path d="M867 196 C869 174 899 174 901 196"/><circle cx="922" cy="161" r="10"/><path d="M905 199 C907 177 937 177 939 199"/><circle cx="960" cy="150" r="10"/><path d="M943 188 C945 166 975 166 977 188"/><circle cx="998" cy="148" r="10"/><path d="M981 186 C983 164 1013 164 1015 186"/><circle cx="1036" cy="148" r="10"/><path d="M1019 186 C1021 164 1051 164 1053 186"/><circle cx="1074" cy="146" r="10"/><path d="M1057 184 C1059 162 1089 162 1091 184"/><circle cx="1112" cy="158" r="10"/><path d="M1095 196 C1097 174 1127 174 1129 196"/><circle cx="1150" cy="155" r="10"/><path d="M1133 193 C1135 171 1165 171 1167 193"/></g><g class="sk">
+<path d="M240 826 C226 740 226 650 236 585 C246 520 280 430 330 360 C380 300 450 256 540 230 C600 214 680 208 740 222 C770 232 790 255 800 292"/>
+<path d="M800 292 C818 270 850 258 895 254"/><path d="M856 272 C880 255 930 250 960 268 C975 278 984 296 978 314"/><path d="M978 314 C972 292 950 280 937 290 C926 300 921 318 921 340"/>
+<path d="M856 272 C848 320 850 380 866 410 C874 424 888 432 900 432"/>
+
+<path d="M300 822 C290 760 292 700 318 652 C350 585 420 550 505 546 C575 544 632 578 655 640"/>
+<path d="M655 640 L900 430"/>
+<path d="M665 655 L906 448"/>
+<path d="M402 472 C402 420 440 350 520 297 C560 272 600 265 615 278 C628 300 628 340 622 360 C580 385 480 440 420 470 C410 476 403 476 402 472 Z"/>
+<path d="M606 252 C640 238 690 228 735 230 C760 236 780 262 788 292 C740 300 680 318 628 345 C628 310 622 270 606 252 Z"/>
+<path d="M630 352 C636 440 648 520 670 596"/>
+<path d="M800 300 C815 340 828 380 846 418"/>
+<circle cx="697" cy="376" r="9"/>
+<path d="M686 392 L712 386"/>
+<path d="M232 830 C260 822 300 820 334 828"/>
+<path d="M192 655 L232 664"/>
+<ellipse cx="262" cy="712" rx="13" ry="19" style="fill:#F0953A;stroke:#F0953A"/>
+<ellipse cx="520" cy="725" rx="118" ry="116"/>
+<ellipse cx="958" cy="376" rx="38" ry="68"/>
+<ellipse cx="968" cy="378" rx="21" ry="40"/>
+<circle cx="672" cy="268" r="24"/>
+<path d="M640 318 C645 296 700 292 712 312"/>
+<circle cx="518" cy="330" r="22"/>
+<path d="M486 395 C488 362 548 356 556 386"/>
+<rect x="545" y="318" width="52" height="40" rx="4" transform="rotate(-18 571 338)"/>
+<ellipse cx="520" cy="725" rx="118" ry="116"/></g><g id="wh"><ellipse cx="527" cy="733" rx="18" ry="17"/><ellipse cx="571.0" cy="733.0" rx="8" ry="7.5"/><ellipse cx="558.1" cy="762.0" rx="8" ry="7.5"/><ellipse cx="527.0" cy="774.0" rx="8" ry="7.5"/><ellipse cx="495.9" cy="762.0" rx="8" ry="7.5"/><ellipse cx="483.0" cy="733.0" rx="8" ry="7.5"/><ellipse cx="495.9" cy="704.0" rx="8" ry="7.5"/><ellipse cx="527.0" cy="692.0" rx="8" ry="7.5"/><ellipse cx="558.1" cy="704.0" rx="8" ry="7.5"/><path d="M627.0 725.0 L643.0 725.0"/><path d="M619.4 762.5 L634.2 768.6"/><path d="M597.7 794.3 L609.0 805.6"/><path d="M565.3 815.5 L571.4 830.3"/><path d="M527.0 823.0 L527.0 839.0"/><path d="M488.7 815.5 L482.6 830.3"/><path d="M456.3 794.3 L445.0 805.6"/><path d="M434.6 762.5 L419.8 768.6"/><path d="M427.0 725.0 L411.0 725.0"/><path d="M434.6 687.5 L419.8 681.4"/><path d="M456.3 655.7 L445.0 644.4"/><path d="M488.7 634.5 L482.6 619.7"/><path d="M527.0 627.0 L527.0 611.0"/><path d="M565.3 634.5 L571.4 619.7"/><path d="M597.7 655.7 L609.0 644.4"/><path d="M619.4 687.5 L634.2 681.4"/></g><ellipse cx="527" cy="733" rx="70" ry="66"/></g>
+<g id="pts"></g><g id="lens"></g></svg>
+ <div class="sw">Clean Sheet</div>
+ <div class="sp-leds" id="spLeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p id="spStat">Looking for the Pi…</p>
+</div></div>
+<header>
+ <div class="who">Jim Forsyth · VW Beetle · Class 6</div>
+ <h1><button id="mark" aria-label="Clean Sheet, replay intro"><svg class="mk" viewBox="170 190 850 680" aria-hidden="true"><g>
+<path d="M240 826 C226 740 226 650 236 585 C246 520 280 430 330 360 C380 300 450 256 540 230 C600 214 680 208 740 222 C770 232 790 255 800 292"/>
+<path d="M800 292 C818 270 850 258 895 254"/><path d="M856 272 C880 255 930 250 960 268 C975 278 984 296 978 314"/><path d="M978 314 C972 292 950 280 937 290 C926 300 921 318 921 340"/>
+<path d="M856 272 C848 320 850 380 866 410 C874 424 888 432 900 432"/>
+
+<path d="M300 822 C290 760 292 700 318 652 C350 585 420 550 505 546 C575 544 632 578 655 640"/>
+<path d="M655 640 L900 430"/>
+<path d="M665 655 L906 448"/>
+<path d="M402 472 C402 420 440 350 520 297 C560 272 600 265 615 278 C628 300 628 340 622 360 C580 385 480 440 420 470 C410 476 403 476 402 472 Z"/>
+<path d="M606 252 C640 238 690 228 735 230 C760 236 780 262 788 292 C740 300 680 318 628 345 C628 310 622 270 606 252 Z"/>
+<path d="M630 352 C636 440 648 520 670 596"/>
+<path d="M800 300 C815 340 828 380 846 418"/>
+
+
+<path d="M232 830 C260 822 300 820 334 828"/>
+<path d="M192 655 L232 664"/>
+
+<ellipse cx="520" cy="725" rx="118" ry="116"/>
+<ellipse cx="958" cy="376" rx="38" ry="68"/>
+<ellipse cx="968" cy="378" rx="21" ry="40"/>
+
+
+
+
+
+<ellipse cx="520" cy="725" rx="118" ry="116"/><ellipse cx="527" cy="733" rx="70" ry="66"/></g><ellipse class="tl" cx="262" cy="712" rx="20" ry="26"/></svg><span class="word">Clean Sheet</span></button></h1>
+ <span class="conn" id="conn"><i></i><span id="connT">Demo mode</span></span>
+</header>
+<main>
+<p class="demo" id="demoNote">Prototype. The section results and special test times are Jim's real 2022 Exeter Trial (car 200, with Paul Coleman: Bronze). The traces inside each section are made up until the phone or Pi records a real one.</p>
+
+<section class="view" id="v-live">
+ <div class="card">
+  <div class="big">
+   <div>
+    <p class="lab" id="secLab">Next section</p>
+    <p class="state" id="secName">–</p>
+    <p class="lab" id="secHint" style="margin:4px 0 12px">Tap Start at the start line.</p>
+    <div class="row"><button class="btn pri" id="goBtn">Start section</button><button class="btn" id="simBtn">Demo climb</button></div>
+   </div>
+   <div class="slope" aria-label="Hill steepness">
+    <svg viewBox="0 0 200 130" id="slopeSvg"><path d="M10 105 H190" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><g id="slopeG"><path d="M10 105 H190" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/><g transform="translate(100 101) scale(.085) rotate(26) translate(-560 -790)"><g fill="none" stroke="var(--ink)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+<path d="M240 826 C226 740 226 650 236 585 C246 520 280 430 330 360 C380 300 450 256 540 230 C600 214 680 208 740 222 C770 232 790 255 800 292"/>
+<path d="M800 292 C818 270 850 258 895 254"/><path d="M856 272 C880 255 930 250 960 268 C975 278 984 296 978 314"/><path d="M978 314 C972 292 950 280 937 290 C926 300 921 318 921 340"/>
+<path d="M856 272 C848 320 850 380 866 410 C874 424 888 432 900 432"/>
+
+<path d="M300 822 C290 760 292 700 318 652 C350 585 420 550 505 546 C575 544 632 578 655 640"/>
+<path d="M655 640 L900 430"/>
+<path d="M665 655 L906 448"/>
+<path d="M402 472 C402 420 440 350 520 297 C560 272 600 265 615 278 C628 300 628 340 622 360 C580 385 480 440 420 470 C410 476 403 476 402 472 Z"/>
+<path d="M606 252 C640 238 690 228 735 230 C760 236 780 262 788 292 C740 300 680 318 628 345 C628 310 622 270 606 252 Z"/>
+<path d="M630 352 C636 440 648 520 670 596"/>
+<path d="M800 300 C815 340 828 380 846 418"/>
+
+
+<path d="M232 830 C260 822 300 820 334 828"/>
+<path d="M192 655 L232 664"/>
+
+<ellipse cx="520" cy="725" rx="118" ry="116"/>
+<ellipse cx="958" cy="376" rx="38" ry="68"/>
+<ellipse cx="968" cy="378" rx="21" ry="40"/>
+
+
+
+
+
+<ellipse cx="520" cy="725" rx="118" ry="116"/><ellipse cx="527" cy="733" rx="70" ry="66"/></g></g></g></svg>
+    <div class="c"><b id="grad">flat</b><div class="lab">steepness</div></div>
+   </div>
+  </div>
+  <div class="stats" style="margin-top:14px">
+   <div class="stat"><span class="lab">Speed</span><b id="spd">0<small>mph</small></b></div>
+   <div class="stat"><span class="lab">Bounce</span><b id="bnc">0.0<small>g</small></b></div>
+   <div class="stat"><span class="lab">In the section</span><b id="dst">0<small>m</small></b></div>
+   <div class="stat"><span class="lab">Time</span><b id="tim">0.0<small>s</small></b></div>
+  </div>
+  <div id="score" hidden>
+   <p class="lab" style="margin:14px 0 0" id="scoreQ">Where did you stop?</p>
+   <div class="markers" id="markers"></div>
+   <div class="mcc" id="mccBtns"><button style="background:var(--good)" data-r="c">Clean</button><button style="background:var(--bad)" data-r="f">Failed</button></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Phone sensors</h2>
+  <p class="lab" style="margin:0 0 10px" id="sensT">Mount the phone upright, facing forward. It uses GPS for speed and its motion sensor for bounce and steepness. Nothing leaves the phone.</p>
+  <div class="row"><button class="btn pri" id="sensBtn">Use phone sensors</button><button class="btn" id="levelBtn">Level it</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-secs">
+ <div class="card">
+  <div class="medal"><div class="disc" id="medal">B</div><div><b id="evName" style="font-size:17px">Exeter Trial 2022</b><div class="lab" id="evSum"></div></div></div>
+ </div>
+ <div class="card">
+  <h2>Score sheet</h2>
+  <table class="sheet" id="sheet"></table>
+ </div>
+ <div class="card" id="replay">
+  <div class="row" style="justify-content:space-between"><h2 id="rpName" style="margin:0">–</h2><button class="btn pri" id="playBtn">Play</button></div>
+  <p class="lab" id="rpSum" style="margin:6px 0 0"></p>
+  <svg class="chart" id="hill" viewBox="0 0 340 150"></svg>
+  <div class="stats" style="margin-top:6px">
+   <div class="stat"><span class="lab">Speed</span><b id="rSpd">0<small>mph</small></b></div>
+   <div class="stat"><span class="lab">Bounce</span><b id="rBnc">0.0<small>g</small></b></div>
+  </div>
+  <svg class="chart" id="spdChart" viewBox="0 0 340 110"></svg>
+  <svg class="chart" id="bncChart" viewBox="0 0 340 90"></svg>
+  <input type="range" id="scrub" min="0" max="1000" value="0" style="width:100%;margin-top:10px" aria-label="Scrub through the climb">
+ </div>
+</section>
+
+<section class="view" id="v-road">
+ <div class="card">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+   <div><span class="lab">Trial clock</span><div class="clock" id="clk">03:20</div></div>
+   <div style="text-align:right"><span class="lab" id="dueLab">Due at next control</span><div style="font-size:22px;font-weight:700" id="due">–</div><div class="lab" id="late"></div></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="clkBtn">Use real time</button><button class="btn" id="nextBtn">Next instruction</button></div>
+ </div>
+ <div class="card">
+  <h2>Road book</h2>
+  <p class="lab" style="margin:-6px 0 8px">Demo route in the order of the 2022 results. Due times are made up: load the real ones from the start pack.</p>
+  <ol class="road" id="road"></ol>
+ </div>
+</section>
+
+<section class="view" id="v-book">
+ <div class="card nl">
+  <h2>Car on the day</h2>
+  <div class="two"><div><label for="pF">Front tyres (psi)</label><input id="pF" inputmode="decimal"></div><div><label for="pR">Rear tyres (psi)</label><input id="pR" inputmode="decimal"></div></div>
+  <div class="two"><div><label for="pas">Passenger</label><input id="pas"></div><div><label for="bal">Ballast / weight</label><input id="bal"></div></div>
+  <label for="carN">Notes</label><textarea id="carN" rows="3" placeholder="Diff, tyres, what changed since last time"></textarea>
+ </div>
+ <div class="card nl">
+  <h2>Section notes</h2>
+  <label for="nSec">Section</label><select id="nSec"></select>
+  <label for="nTxt">What worked, what didn't</label><textarea id="nTxt" rows="4" placeholder="e.g. Simms: hit the step harder, passenger bounce from the bottom"></textarea>
+ </div>
+ <div class="card">
+  <h2>Scoring</h2>
+  <p class="lab" style="margin:0 0 10px">MCC trials score clean or fail. Club trials score the marker you stopped at, 12 at the bottom down to 1 near the top.</p>
+  <div class="seg" id="mode"><button data-m="mcc" aria-pressed="true">MCC: clean or fail</button><button data-m="club" aria-pressed="false">Club: markers</button></div>
+ </div>
+ <div class="card">
+  <h2>Use it with no signal</h2>
+  <p class="lab" style="margin:0">Open this page on the iPhone in Safari, tap Share, then Add to Home Screen. It then opens like an app and works on the hill with no signal.</p>
+ </div>
+</section>
+</main>
+<nav aria-label="Views">
+ <a href="#live" data-v="live"><svg viewBox="0 0 24 24"><path d="M3 19L21 6"/><circle cx="8" cy="15" r="2.5"/><path d="M3 21h18"/></svg>Live</a>
+ <a href="#secs" data-v="secs"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Sections</a>
+ <a href="#road" data-v="road"><svg viewBox="0 0 24 24"><path d="M9 3L5 21M15 3l4 18M12 6v2M12 11v2M12 16v2"/></svg>Road</a>
+ <a href="#book" data-v="book"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Notebook</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* Jim's real 2022 Exeter result (MCC final results): S on Normans Hump and Simms, special tests 20.9 and 21.7, Bronze, 11th in class. */
+const EVENT={name:'Exeter Trial 2022',car:200,cls:6,passenger:'Paul Coleman',start:'03:20',award:'Bronze',pos:11};
+const SECS=[
+ {n:'Windwhistle',type:'test',time:20.9,len:180,g:.12},
+ {n:'Underdown',r:'c',len:260,g:.22},
+ {n:'Gatcombe Lane',r:'c',len:220,g:.18},
+ {n:"Norman's Hump",r:'f',len:240,g:.32,stopAt:.58},
+ {n:'Clinton',r:'c',len:300,g:.24},
+ {n:'Streets',r:'c',len:280,g:.21},
+ {n:'Core Hill',type:'test',time:21.7,len:200,g:.14},
+ {n:'Passaford Lane',r:'c',len:320,g:.2},
+ {n:'Kingswell',r:'x',len:0,g:0},
+ {n:'Tillerton Steep',r:'c',len:350,g:.27},
+ {n:'Fingle Hill',r:'c',len:420,g:.2},
+ {n:'Wooston Steep',r:'c',len:380,g:.25},
+ {n:'Simms',r:'f',len:200,g:.4,stopAt:.47},
+ {n:'Tipley Hill',r:'c',len:260,g:.26},
+ {n:'Slippery Sam',r:'c',len:240,g:.23}];
+const ROAD=[['03:20','Start','Haynes Motor Museum, Sparkford'],['04:05','Windwhistle','Tarmac special test'],['04:30','Underdown',''],['04:52','Musbury control','Time control: do not arrive early'],['05:10','Gatcombe Lane','Cross the Seaton tramway'],["05:34","Norman's Hump",'Bovey Woods'],['05:41','Clinton','Restart box for some classes'],['06:05','Streets',''],['06:25','Core Hill','Special test'],['06:50','Passaford Lane',''],['07:30','Crealey Park','Breakfast halt'],['08:20','Kingswell','Cancelled in 2022'],['08:45','Tillerton Steep',''],['09:20','Fingle Hill',''],['09:45','Wooston Steep',''],['10:15','Simms','Ilsington: the big one'],['10:45','Tipley Hill',''],['11:10','Slippery Sam',''],['12:00','Finish','Passage House Hotel, Kingsteignton']];
+
+/* seeded random so the demo traces are the same every time */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
+function trace(sec,i){
+ const R=rng(97+i*131),n=Math.max(20,Math.round(sec.len/2)),pts=[];let e=0,v=sec.type==='test'?9:6.5,t=0;
+ const stopI=sec.stopAt?Math.round(n*sec.stopAt):n;
+ for(let k=0;k<=n;k++){
+  const x=k/n*sec.len,step=(Math.sin(k*0.37+i)*.5+.5)*.06+(R()-.5)*.05,g=Math.max(.04,sec.g*(0.7+0.6*Math.sin(k/n*Math.PI))+step);
+  if(k>0)e+=g*sec.len/n;
+  if(k<stopI){v+=(R()-.5)*0.8-(g-.18)*1.6;v=Math.max(sec.stopAt&&k>stopI-6?Math.max(.3,v*(1-(k-(stopI-6))/6)):2.2,Math.min(v,13))}else v=0;
+  if(k>0&&k<=stopI)t+=sec.len/n/Math.max(v,.6);
+  const b=k<=stopI?(0.15+R()*0.25+(sec.stopAt&&k>stopI-12?0.6*R():0)+g*0.6*R()):0;
+  pts.push({x,e,v,t,b,g});
+  if(k>stopI)break}
+ return pts}
+function resOf(s,mode){if(s.type==='test')return['r-t',s.time.toFixed(1)+'s'];if(s.r==='x')return['r-x','Cancelled'];if(s.r==='c')return['r-c','Clean'];if(typeof s.r==='number')return['r-m','Marker '+s.r];return['r-f','Failed']}
+
+/* ---------- splash ---------- */
+const MUD=['#8a6440','#9c7148','#6e4c2c','#a8825a'];
+function mudSpray(svg,emit,opts){const NS='http://www.w3.org/2000/svg',pts=svg.querySelector('#pts'),lens=svg.querySelector('#lens'),wh=svg.querySelector('#wh');let A=0,P=[],sp=0,run=true;
+ function el(t,o){const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);return e}
+ function blob(x,y,R){const n=12,q=[];for(let i=0;i<n;i++){const a=i/n*6.283,r=R*(.6+Math.random()*.7);q.push([x+Math.cos(a)*r,y+Math.sin(a)*r])}let d='M'+(q[n-1][0]+q[0][0])/2+' '+(q[n-1][1]+q[0][1])/2;for(let i=0;i<n;i++){const b=q[(i+1)%n];d+=' Q'+q[i][0]+' '+q[i][1]+' '+(q[i][0]+b[0])/2+' '+(q[i][1]+b[1])/2}return d+'Z'}
+ function splat(x,y){sp++;const g=el('g',{opacity:.92}),c=MUD[(Math.random()*4)|0],R=28+Math.random()*40;g.appendChild(el('path',{d:blob(x,y,R),fill:c}));for(let i=0;i<7;i++){const a=Math.random()*6.283,dd=R*(1.2+Math.random()*1.1);g.appendChild(el('circle',{cx:x+Math.cos(a)*dd,cy:y+Math.sin(a)*dd,r:3+Math.random()*8,fill:c}))}
+  const dr=el('ellipse',{cx:x+(Math.random()-.5)*R*.6,cy:y+R*.5,rx:7,ry:10,fill:c});g.appendChild(dr);lens.appendChild(g);const t0=performance.now();
+  (function f(t){const k=(t-t0)/1000;dr.setAttribute('cy',y+R*.5+Math.min(k,4)*22);dr.setAttribute('ry',10+Math.min(k,4)*7);if(k>3.5)g.setAttribute('opacity',Math.max(0,.92-(k-3.5)/1.5));if(k<5&&run)requestAnimationFrame(f);else{g.remove();sp--}})(t0)}
+ function tick(){if(!run)return;A=(A+31)%360;wh.setAttribute('transform','rotate('+A+' 524 729)');for(let i=0;i<3;i++){const cam=Math.random()<.035&&sp<8,a=Math.PI*(.95+Math.random()*.35),v=9+Math.random()*16;const p={x:425+Math.random()*30,y:790+Math.random()*40,vx:Math.cos(a)*v,vy:-Math.abs(Math.sin(a))*v-4,r:3+Math.random()*6,cam,t:0};if(cam){p.tx=80+Math.random()*1050;p.ty=160+Math.random()*700;p.r=5}p.e=el('circle',{r:p.r,fill:MUD[(Math.random()*4)|0]});pts.appendChild(p.e);P.push(p)}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.t++;if(p.cam){p.x+=(p.tx-p.x)*.08;p.y+=(p.ty-p.y)*.08;p.r+=1.1;if(p.t>32){splat(p.x,p.y);p.e.remove();P.splice(i,1);continue}}else{p.x+=p.vx;p.y+=p.vy;p.vy+=1.3;if(p.y>930||p.x<0){p.e.remove();P.splice(i,1);continue}}p.e.setAttribute('cx',p.x);p.e.setAttribute('cy',p.y);p.e.setAttribute('r',p.r)}requestAnimationFrame(tick)}
+ tick();return()=>{run=false;setTimeout(()=>{pts.innerHTML='';lens.innerHTML=''},50)}}
+let stopMud=null;
+function splash(){const s=$('splash');s.classList.remove('out');const L=$('spLeds');L.classList.remove('go');L.querySelectorAll('i').forEach((e,i)=>e.style.setProperty('--d',(0.5+i*.12)+'s'));void L.offsetWidth;L.classList.add('go');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!reduce)stopMud=mudSpray($('spArt'));
+ clearTimeout(splash.h);splash.h=setTimeout(endSplash,reduce?900:3200)}
+function endSplash(){$('splash').classList.add('out');if(stopMud){stopMud();stopMud=null}}
+$('splash').addEventListener('click',endSplash);$('mark').addEventListener('click',splash);
+
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#live').slice(1);const ok=['live','secs','road','book'].includes(v)?v:'live';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===ok));if(ok==='secs')drawReplay();if(ok==='road')drawRoad()}
+document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',''));addEventListener('hashchange',route);
+
+/* ---------- scoring mode ---------- */
+let MODE=load('cs-mode','mcc');
+function modeUI(){document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));$('markers').hidden=MODE!=='club';$('mccBtns').hidden=MODE!=='mcc';$('scoreQ').textContent=MODE==='club'?'Which marker did the front wheels stop at?':'How did it go?'}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;save('cs-mode',MODE);modeUI()});
+$('markers').innerHTML='<button class="clean" data-r="0">Clean</button>'+[12,11,10,9,8,7,6,5,4,3,2,1].map(m=>`<button data-r="${m}">${m}</button>`).join('');
+
+/* ---------- live ---------- */
+const LIVE={on:false,t0:0,dist:0,last:null,spd:0,bnc:0,pitch:0,zero:load('cs-zero',0),sens:false,sim:null};
+const runnable=SECS.filter(s=>s.r!=='x');
+let liveIdx=load('cs-next',0)%runnable.length;
+const myRes=load('cs-myres',{});
+function gradText(deg){const a=Math.abs(deg);if(a<2)return'flat';return'1 in '+(1/Math.tan(a*Math.PI/180)).toFixed(1)}
+function liveUI(){const s=runnable[liveIdx];$('secName').textContent=s.n;$('secLab').textContent=LIVE.on?'In the section':'Next section';$('goBtn').textContent=LIVE.on?'Stop':'Start section';
+ $('secHint').textContent=LIVE.on?'Tap Stop when the car stops or clears the ends card.':s.type==='test'?'Special test: timed from the line.':'Tap Start at the start line.';
+ const deg=LIVE.pitch-LIVE.zero;$('slopeG').setAttribute('transform',`rotate(${-Math.max(-45,Math.min(45,deg))} 100 105)`);$('grad').textContent=gradText(deg);
+ $('spd').firstChild.textContent=Math.round(LIVE.spd*2.237);$('bnc').firstChild.textContent=LIVE.bnc.toFixed(1);$('dst').firstChild.textContent=Math.round(LIVE.dist);
+ $('tim').firstChild.textContent=LIVE.on?((performance.now()-LIVE.t0)/1000).toFixed(1):(LIVE.lastT||0).toFixed(1)}
+function startSec(){LIVE.on=true;LIVE.t0=performance.now();LIVE.dist=0;$('score').hidden=true;liveUI()}
+function stopSec(){LIVE.on=false;LIVE.lastT=(performance.now()-LIVE.t0)/1000;const s=runnable[liveIdx];
+ if(s.type==='test'){record(s,{time:LIVE.lastT});return}$('score').hidden=false;modeUI();liveUI()}
+function record(s,r){myRes[s.n]={...r,at:Date.now()};save('cs-myres',myRes);$('score').hidden=true;liveIdx=(liveIdx+1)%runnable.length;save('cs-next',liveIdx);
+ toast(r.time!=null?`${s.n}: ${r.time.toFixed(1)}s`:r.r==='c'||r.r===0?`${s.n}: clean`:typeof r.r==='number'?`${s.n}: marker ${r.r}`:`${s.n}: failed`);liveUI();drawSheet()}
+$('goBtn').addEventListener('click',()=>{if(LIVE.sim){LIVE.sim.stop();return}LIVE.on?stopSec():startSec()});
+$('score').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const v=b.dataset.r;record(runnable[liveIdx],{r:v==='c'?'c':v==='f'?'f':+v===0?'c':+v})});
+setInterval(()=>{if(LIVE.on)liveUI()},100);
+
+/* sensors */
+$('sensBtn').addEventListener('click',async()=>{
+ try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('motion')}
+  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){await DeviceOrientationEvent.requestPermission()}}catch(e){$('sensT').textContent='Motion sensor permission was refused. Allow it in Safari settings and try again.';return}
+ addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z)/9.81;LIVE.bnc=LIVE.bnc*.8+Math.abs(m-1)*.2;if(!LIVE.sim)liveUI()});
+ addEventListener('deviceorientation',e=>{if(e.beta==null)return;LIVE.pitch=LIVE.pitch*.85+(e.beta-90)*.15;if(!LIVE.sim)liveUI()});
+ if('geolocation' in navigator)navigator.geolocation.watchPosition(p=>{const c=p.coords;if(c.speed!=null)LIVE.spd=Math.max(0,c.speed);if(LIVE.on&&LIVE.last){const d=hav(LIVE.last,c);if(d<50)LIVE.dist+=d}LIVE.last={latitude:c.latitude,longitude:c.longitude};if(!LIVE.sim)liveUI()},()=>{$('sensT').textContent='No GPS yet. Speed and distance will show once the phone has a fix.'},{enableHighAccuracy:true,maximumAge:0});
+ LIVE.sens=true;$('conn').classList.add('live');$('connT').textContent='Phone sensors';$('sensBtn').textContent='Sensors on';$('sensBtn').disabled=true});
+function hav(a,b){const R=6371000,r=Math.PI/180,dl=(b.latitude-a.latitude)*r,dn=(b.longitude-a.longitude)*r,x=Math.sin(dl/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+$('levelBtn').addEventListener('click',()=>{LIVE.zero=LIVE.pitch;save('cs-zero',LIVE.zero);toast('Level set');liveUI()});
+
+/* demo climb: replays a section's made-up trace through the live screen */
+$('simBtn').addEventListener('click',()=>{if(LIVE.sim)return;const s=runnable[liveIdx],tr=trace(s,SECS.indexOf(s));let k=0;startSec();$('simBtn').disabled=true;
+ const h=setInterval(()=>{const p=tr[Math.min(k,tr.length-1)];LIVE.spd=p.v;LIVE.bnc=p.b;LIVE.dist=p.x;LIVE.pitch=LIVE.zero+Math.atan(p.g)*180/Math.PI;liveUI();k+=2;if(k>=tr.length+6)LIVE.sim.stop()},80);
+ LIVE.sim={stop(){clearInterval(h);LIVE.sim=null;$('simBtn').disabled=false;LIVE.spd=0;LIVE.bnc=0;stopSec();LIVE.pitch=LIVE.zero}}});
+
+/* ---------- sections ---------- */
+let sel=load('cs-sel',12);
+function drawSheet(){const done=SECS.filter(s=>s.r!=='x'&&s.type!=='test'),fails=done.filter(s=>s.r==='f').length;
+ $('medal').textContent=EVENT.award[0];$('evSum').textContent=`Car ${EVENT.car} · Class ${EVENT.cls} · with ${EVENT.passenger} · ${done.length-fails} of ${done.length} clean · ${EVENT.award}, ${EVENT.pos}th`;
+ $('sheet').innerHTML=SECS.map((s,i)=>{const[c,t]=resOf(s);const mine=myRes[s.n];const m=mine?`<div class="lab">Today: ${mine.time!=null?mine.time.toFixed(1)+'s':mine.r==='c'?'clean':typeof mine.r==='number'?'marker '+mine.r:'failed'}</div>`:'';
+  return`<tr data-i="${i}" aria-selected="${i===sel}"${s.r==='x'?' style="cursor:default"':''}><td class="lab" style="width:26px">${i+1}</td><td><b>${esc(s.n)}</b>${m}</td><td style="text-align:right"><span class="res ${c}">${t}</span></td></tr>`}).join('')}
+$('sheet').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;if(SECS[i].r==='x')return;sel=i;save('cs-sel',sel);drawSheet();drawReplay();$('replay').scrollIntoView({behavior:'smooth',block:'start'})});
+let RP={tr:[],k:0,play:null};
+function drawReplay(){const s=SECS[sel];RP.tr=trace(s,sel);stopPlay();$('rpName').textContent=s.n;const last=RP.tr[RP.tr.length-1];
+ $('rpSum').textContent=s.type==='test'?`Special test: ${s.time.toFixed(1)}s.`:s.r==='f'?`Stopped ${Math.round(last.x)} m up a ${s.len} m section, about 1 in ${(1/last.g).toFixed(1)} where it stopped.`:`Clean: ${s.len} m, steepest about 1 in ${(1/Math.max(...RP.tr.map(p=>p.g))).toFixed(1)}.`;
+ const full=trace({...s,stopAt:0},sel),W=340,maxE=Math.max(full[full.length-1].e,1),L=s.len,X=x=>12+x/L*(W-24),Y=e=>136-e/Math.max(maxE,L*.3)*96;
+ let d='M'+RP.tr.map(p=>X(p.x).toFixed(1)+' '+Y(p.e).toFixed(1)).join(' L');
+ const dg='M'+full.map(p=>X(p.x).toFixed(1)+' '+Y(p.e).toFixed(1)).join(' L');
+ $('hill').innerHTML=`<path d="${dg} L${X(L)} 140 L12 140Z" fill="var(--track)"/><path d="${dg}" fill="none" stroke="var(--line)" stroke-width="3"/><path d="${d}" fill="none" stroke="var(--mud)" stroke-width="4" stroke-linecap="round"/>${s.r==='f'?`<g transform="translate(${X(last.x)} ${Y(last.e)})"><path d="M0 0 V-26" stroke="var(--bad)" stroke-width="2"/><rect x="-2" y="-30" width="22" height="13" rx="2" fill="var(--bad)"/></g>`:''}<path d="M${X(L)} ${Y(full[full.length-1].e)} v-24" stroke="var(--good)" stroke-width="2"/><text x="${X(L)-4}" y="${Y(full[full.length-1].e)-28}" text-anchor="end">Ends</text><circle id="rpDot" r="7" fill="var(--acc)" cx="${X(0)}" cy="${Y(0)}"/>`;
+ const maxV=14,TT=last.t||1,XT=t=>12+t/TT*(W-24);
+ $('spdChart').innerHTML=`<text x="12" y="12">Speed (mph)</text><path d="M${RP.tr.map(p=>XT(p.t).toFixed(1)+' '+(100-p.v/maxV*80).toFixed(1)).join(' L')}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><line id="cur1" x1="12" x2="12" y1="16" y2="102" stroke="var(--ink)" stroke-width="1.2"/>`;
+ $('bncChart').innerHTML=`<text x="12" y="12">Bounce (g): passenger working hard</text><path d="M${RP.tr.map(p=>XT(p.t).toFixed(1)+' '+(84-Math.min(p.b,1.2)/1.2*64).toFixed(1)).join(' L')}" fill="none" stroke="var(--amber)" stroke-width="2"/><line id="cur2" x1="12" x2="12" y1="16" y2="86" stroke="var(--ink)" stroke-width="1.2"/>`;
+ RP.X=X;RP.Y=Y;RP.XT=XT;showK(0)}
+function showK(k){const p=RP.tr[Math.max(0,Math.min(RP.tr.length-1,Math.round(k)))];if(!p)return;RP.k=k;const dot=$('rpDot');if(dot){dot.setAttribute('cx',RP.X(p.x));dot.setAttribute('cy',RP.Y(p.e))}
+ ['cur1','cur2'].forEach(id=>{const l=$(id);if(l){l.setAttribute('x1',RP.XT(p.t));l.setAttribute('x2',RP.XT(p.t))}});$('rSpd').firstChild.textContent=Math.round(p.v*2.237);$('rBnc').firstChild.textContent=p.b.toFixed(1);$('scrub').value=Math.round(k/(RP.tr.length-1)*1000)}
+function stopPlay(){if(RP.play){cancelAnimationFrame(RP.play);RP.play=null}$('playBtn').textContent='Play'}
+$('playBtn').addEventListener('click',()=>{if(RP.play){stopPlay();return}if(RP.k>=RP.tr.length-1)showK(0);$('playBtn').textContent='Pause';const last=RP.tr[RP.tr.length-1].t||1;let t0=null,start=RP.tr[Math.round(RP.k)].t;
+ const f=ts=>{if(t0==null)t0=ts;const t=start+(ts-t0)/1000*1.5;let k=RP.tr.findIndex(p=>p.t>=t);if(k<0||t>=last){showK(RP.tr.length-1);stopPlay();return}showK(k);RP.play=requestAnimationFrame(f)};RP.play=requestAnimationFrame(f)});
+$('scrub').addEventListener('input',e=>{stopPlay();showK(e.target.value/1000*(RP.tr.length-1))});
+
+/* ---------- road book ---------- */
+let roadI=load('cs-road',0),realClock=false,demoMin=192;
+const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m},fmtM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+function nowMin(){if(realClock){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return p.hour*60+p.minute+p.second/60}return demoMin}
+function drawRoad(){$('road').innerHTML=ROAD.map((r,i)=>`<li class="${i<roadI?'done':i===roadI?'now':''}"><span class="t">${r[0]}</span><span><b>${esc(r[1])}</b>${r[2]?`<div class="k">${esc(r[2])}</div>`:''}</span><span class="k">${i<roadI?'Done':i===roadI?'Next':''}</span></li>`).join('');clockUI()}
+function clockUI(){const n=nowMin(),r=ROAD[Math.min(roadI,ROAD.length-1)],d=toMin(r[0])-n;$('clk').textContent=fmtM(n);$('due').textContent=r[0]+' · '+r[1];$('late').textContent=Math.abs(d)<1?'On time':d>0?`${Math.round(d)} min to go`:`${Math.round(-d)} min late`;$('late').style.color=d<-5?'var(--bad)':'var(--muted)'}
+$('nextBtn').addEventListener('click',()=>{roadI=Math.min(roadI+1,ROAD.length-1);save('cs-road',roadI);drawRoad()});
+$('clkBtn').addEventListener('click',()=>{realClock=!realClock;$('clkBtn').textContent=realClock?'Use demo time':'Use real time';clockUI()});
+setInterval(()=>{if(!realClock){demoMin+=0.25;const due=toMin(ROAD[roadI][0]);if(demoMin>due+2&&roadI<ROAD.length-1){roadI++;save('cs-road',roadI);drawRoad();return}}if($('v-road').classList.contains('on'))clockUI()},1000);
+if(roadI>0)demoMin=toMin(ROAD[roadI-1][0]);
+
+/* ---------- notebook ---------- */
+const BOOK=load('cs-book',{car:{},sec:{}});
+['pF','pR','pas','bal','carN'].forEach(id=>{$(id).value=BOOK.car[id]||(id==='pas'?EVENT.passenger:'');$(id).addEventListener('input',()=>{BOOK.car[id]=$(id).value;save('cs-book',BOOK)})});
+$('nSec').innerHTML=SECS.filter(s=>s.r!=='x').map(s=>`<option>${esc(s.n)}</option>`).join('');
+$('nSec').value=SECS[sel].n;$('nTxt').value=BOOK.sec[$('nSec').value]||'';
+$('nSec').addEventListener('change',()=>{$('nTxt').value=BOOK.sec[$('nSec').value]||''});
+$('nTxt').addEventListener('input',()=>{BOOK.sec[$('nSec').value]=$('nTxt').value;save('cs-book',BOOK)});
+
+/* ---------- start ---------- */
+modeUI();liveUI();drawSheet();route();splash();
+fetch('/api/hello',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.app==='clean-sheet'){$('conn').classList.add('live');$('connT').textContent='Pi connected';$('spStat').innerHTML='<b>Pi connected</b>'}else throw 0}).catch(()=>{$('spStat').innerHTML='No Pi found · <b>demo mode</b>'});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

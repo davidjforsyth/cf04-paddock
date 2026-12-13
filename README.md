@@ -213,6 +213,7 @@ Full set-up (start on boot, hotspot, USB cable, saving another Wi-Fi such as a r
 | [`pi/update.sh`](pi/update.sh) | The `update` command on the Pi: pull, check, restart, and put the old version back if anything goes wrong |
 | [`pi/switch-to-martini.sh`](pi/switch-to-martini.sh), [`pi/switch-to-inky.sh`](pi/switch-to-inky.sh) | Swap the Zero 2 between Martini and the Inky dashboard without losing either |
 | [`docs/`](docs/) | The pictures in this README |
+| [`clean-sheet/`](clean-sheet/) | **Clean Sheet**, the sister app for Jim's trials Beetle ([try it](https://davidjforsyth.github.io/cf04-paddock/clean-sheet/)) |
 
 ### The dash: a screen above the steering wheel
 
@@ -299,6 +300,10 @@ Andrew's car already has a shift light and a gear display, so those stay as futu
 - [ ] Bright shift-light bar for the cockpit
 - [ ] GPS, so replays line up with the real distance up the hill
 - [ ] Confirm the Split 1 position (about 450 m from his onboard video)
+
+## Also in here: Clean Sheet
+
+[Clean Sheet](clean-sheet/) is a sister app for Jim Forsyth's VW Beetle in classic trials: section scoring (clean or fail, or the marker he stopped at), replays of each section, the road book with due times, and a notebook. It's a phone-only demo for now, using Jim's real 2022 Exeter Trial result. [Try it](https://davidjforsyth.github.io/cf04-paddock/clean-sheet/).
 
 ## Credits
 
